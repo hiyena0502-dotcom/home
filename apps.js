@@ -50,15 +50,33 @@ $('menuSearchOpen').onclick=()=>menuDialog('search');$('editFavorites').onclick=
 $('homeCalendar').onclick=()=>open('calendar');$('homeProjects').onclick=()=>open('projects');
 function widget(id,entries,empty,make){const p=$(id);p.replaceChildren();if(!entries.length){p.append(node('p',empty,'homeEmpty'));return}for(const x of entries)p.append(make(x))}
 function line(title,detail,action){const row=node('div','','homeLine');row.append(node('span',title));if(detail)row.append(node('small',detail));if(action)row.append(action);return row}
+
+const widgetNames={overview:'오늘의 현황',tasks:'오늘의 할 일',schedule:'오늘의 일정',habits:'생활 기록',diaries:'최근 일기',projects:'진행 중인 창작',rewards:'최근 보상',memo:'나의 메모',growth:'성장 현황'};
+const widgetDefaults=()=>Object.keys(widgetNames).map(key=>({key,visible:!['memo','growth'].includes(key),width:key==='overview'?2:1,limit:key==='diaries'?3:key==='rewards'?4:5}));
+function widgetConfig(){const old=E().homeWidgets||[],defaults=widgetDefaults();return [...old.filter(x=>Object.hasOwn(widgetNames,x.key)).map(x=>({...x})),...defaults.filter(x=>!old.some(a=>a.key===x.key))]}
+function widgetLimit(key){return widgetConfig().find(x=>x.key===key)?.limit||5}
+function applyWidgetLayout(){const board=$('widgetBoard'),settings=widgetConfig();for(const x of settings){const panel=board.querySelector('[data-widget="'+x.key+'"]');if(panel){panel.hidden=!x.visible;panel.classList.toggle('widgetWide',x.width===2);board.append(panel)}}$('widgetsEmpty').hidden=settings.some(x=>x.visible)}
+let widgetDraft=null, draggedWidget=null, memoDirty=false;
+function drawWidgetSettings(){const root=$('widgetSettings');root.replaceChildren();for(const [i,x] of widgetDraft.entries()){const row=node('div','','widgetConfigRow'),l=node('label'),check=document.createElement('input');check.type='checkbox';check.checked=x.visible;check.onchange=()=>x.visible=check.checked;l.append(check,node('span',widgetNames[x.key]));row.append(l);const move=delta=>{const to=i+delta;if(to<0||to>=widgetDraft.length)return;[widgetDraft[i],widgetDraft[to]]=[widgetDraft[to],widgetDraft[i]];drawWidgetSettings()};const up=act('위로',()=>move(-1)),down=act('아래로',()=>move(1));up.disabled=i===0;down.disabled=i===widgetDraft.length-1;row.append(up,down);const opts=node('div','','widgetOptions'),width=node('label','너비'),sel=document.createElement('select');sel.append(new Option('절반','1'),new Option('전체','2'));sel.value=String(x.width);sel.onchange=()=>x.width=Number(sel.value);width.append(sel);opts.append(width);if(!['overview','memo','growth'].includes(x.key)){const label=node('label','표시 개수'),n=document.createElement('input');n.type='number';n.min=1;n.max=20;n.value=x.limit;n.onchange=()=>{x.limit=Math.max(1,Math.min(20,Math.floor(Number(n.value)||1)));n.value=x.limit};label.append(n);opts.append(label)}row.append(opts);row.draggable=true;row.ondragstart=e=>{draggedWidget=x.key;e.dataTransfer.setData('text/plain',x.key);row.classList.add('widgetDragging')};row.ondragend=()=>{draggedWidget=null;row.classList.remove('widgetDragging')};row.ondragover=e=>e.preventDefault();row.ondrop=e=>{e.preventDefault();const from=widgetDraft.findIndex(y=>y.key===draggedWidget);if(from<0||from===i)return;const [m]=widgetDraft.splice(from,1);widgetDraft.splice(i,0,m);draggedWidget=null;drawWidgetSettings()};root.append(row)}}
+$('editWidgets').onclick=()=>{widgetDraft=widgetConfig();drawWidgetSettings();$('widgetDialog').showModal()};
+$('cancelWidgets').onclick=()=>$('widgetDialog').close();
+$('widgetDialog').addEventListener('close',()=>{widgetDraft=null;draggedWidget=null});
+$('resetWidgets').onclick=()=>{widgetDraft=widgetDefaults();drawWidgetSettings()};
+$('saveWidgets').onclick=()=>{if(!widgetDraft)return;const next=widgetDraft.map(x=>({...x}));if(save(s=>{s.extra.homeWidgets=next}))$('widgetDialog').close()};
+$('homeMemo').oninput=()=>{memoDirty=true};
+$('saveHomeMemo').onclick=()=>{const value=$('homeMemo').value;if(save(s=>{s.extra.homeMemo=value})){memoDirty=false;notice('메모를 저장했습니다.')}};
+$('homeGrowth').onclick=()=>open('achievements');
+
 window.renderHome=()=>{items=contentItems(state).map(x=>[x.id,x.name,x.category,x.price,x.sell,x.shop,x.description]);
  const f=$('favoriteList');f.replaceChildren();for(const key of favorites()){const entry=menuEntries.find(m=>m.key===key);if(entry)f.append(act(entry.label,()=>go(key)))}if(!f.children.length)f.append(node('p','편집을 눌러 자주 쓰는 메뉴를 등록하세요.','homeEmpty'));
+ applyWidgetLayout();if(!memoDirty)$('homeMemo').value=E().homeMemo||'';widget('homeGrowthList',GAME_FIELDS,'성장 기록 없음',k=>line(k,'Lv. '+gameLevel(state,k)+' · '+fmt(E().xp?.[k]||0)+' XP'));
  const d=today();
- widget('homeTasks',state.tasks.filter(x=>x.completed===null).slice(0,5),'진행 중인 의뢰가 없습니다.',x=>line(x.name,fmt(x.reward)+' G',act('완료',()=>complete(x))));
- widget('homeSchedule',get('calendar').filter(x=>occurs(x,d)).slice(0,5),'오늘 등록된 일정이 없습니다.',x=>line(x.title,x.kind));
- widget('homeHabits',state.habits.slice(0,5),'등록된 습관이 없습니다.',x=>line(x.name,x.days.includes(d)?'완료':'미완료',act(x.days.includes(d)?'취소':'체크',()=>save(s=>{const a=s.habits.find(y=>y.id===x.id);if(!a)return;if(a.days.includes(d))a.days=a.days.filter(y=>y!==d);else{a.days.push(d);gameReward(s,'habit:'+d,'habit','습관 완료','생활')}}))));
- widget('homeDiaries',[...state.diaries].sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated).slice(0,3),'작성한 일기가 없습니다.',x=>line(x.title,x.date+' · '+x.mood));
- widget('homeProjectList',get('projects').filter(x=>x.value<100).slice(0,5),'진행 중인 프로젝트가 없습니다.',x=>line(x.title,x.value+'%'));
- widget('homeRewards',[...get('rewardLog')].reverse().slice(0,4),'아직 활동 보상이 없습니다.',x=>line(x.name,'+'+fmt(x.gold)+' G / '+fmt(x.xp)+' XP'));
+ widget('homeTasks',state.tasks.filter(x=>x.completed===null).slice(0,widgetLimit('tasks')),'진행 중인 의뢰가 없습니다.',x=>line(x.name,fmt(x.reward)+' G',act('완료',()=>complete(x))));
+ widget('homeSchedule',get('calendar').filter(x=>occurs(x,d)).slice(0,widgetLimit('schedule')),'오늘 등록된 일정이 없습니다.',x=>line(x.title,x.kind));
+ widget('homeHabits',state.habits.slice(0,widgetLimit('habits')),'등록된 습관이 없습니다.',x=>line(x.name,x.days.includes(d)?'완료':'미완료',act(x.days.includes(d)?'취소':'체크',()=>save(s=>{const a=s.habits.find(y=>y.id===x.id);if(!a)return;if(a.days.includes(d))a.days=a.days.filter(y=>y!==d);else{a.days.push(d);gameReward(s,'habit:'+d,'habit','습관 완료','생활')}}))));
+ widget('homeDiaries',[...state.diaries].sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated).slice(0,widgetLimit('diaries')),'작성한 일기가 없습니다.',x=>line(x.title,x.date+' · '+x.mood));
+ widget('homeProjectList',get('projects').filter(x=>x.value<100).slice(0,widgetLimit('projects')),'진행 중인 프로젝트가 없습니다.',x=>line(x.title,x.value+'%'));
+ widget('homeRewards',[...get('rewardLog')].reverse().slice(0,widgetLimit('rewards')),'아직 활동 보상이 없습니다.',x=>line(x.name,'+'+fmt(x.gold)+' G / '+fmt(x.xp)+' XP'));
 };
 window.renderHome();
 
