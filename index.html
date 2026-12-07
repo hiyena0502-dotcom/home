@@ -35,6 +35,26 @@ const dateStr=x=>str(x)&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&!Number.isNaN(Date.parse
 function ensure(ok,path){if(!ok)throw Error('잘못된 데이터: '+path)}
 function rows(a,path,check){ensure(Array.isArray(a),path);const seen=new Set();for(const x of a){ensure(plain(x)&&str(x.id)&&x.id.length>0&&!seen.has(x.id),path+' ID');seen.add(x.id);check(x)}}
 function normalize(s){s.extra??={};s.diaries??=[];s.habits??=[];return s}
+const GAME_ITEMS=[['wood','나무 조각','재료',10],['seed','꽃씨','식물',15],['flower','들꽃','식물',30],['fish','작은 물고기','물고기',25],['shell','조개껍데기','수집품',20],['stone','반짝이는 돌','광물',20],['chair','나무 의자','가구',80],['tea','꽃차','음료',55],['stamp','기념 우표','수집품',40],['coat','갈색 외투','의상',100],['rare','오래된 오르골','희귀 수집품',250]];
+
+const DEFAULT_RECIPES=[{id:'chair',name:'나무 의자',mat:'wood',count:3,out:'chair',seconds:60,facility:'craft'},{id:'tea',name:'꽃차',mat:'flower',count:2,out:'tea',seconds:30,facility:'craft'},{id:'flower',name:'꽃 재배',mat:'seed',count:1,out:'flower',seconds:60,facility:'farm'}];
+const DEFAULT_REGIONS=[['기본 마을',['wood','flower']],['바닷가 마을',['fish','shell']],['산속 마을',['wood','stone']],['대도시',['stamp','coat']],['시골 마을',['seed','flower']],['폐역',['stone','stamp']],['온천 마을',['tea','shell']]].map(([name,pool])=>({name,pool,cost:10}));
+const DEFAULT_EVENTS=['여행 상인이 방문했어요.','우편함에 선물이 도착했어요.','산책 중 작은 물건을 발견했어요.'].map((text,i)=>({id:'event'+i,text,item:'stamp',weight:1}));
+function defaultContent(){return {items:GAME_ITEMS.map(([id,name,category,price])=>({id,name,category,price,sell:Math.floor(price/2),shop:true,description:''})),recipes:structuredClone(DEFAULT_RECIPES),regions:structuredClone(DEFAULT_REGIONS),events:structuredClone(DEFAULT_EVENTS),gachas:[{id:'basic',name:'기본 가챠',cost:30,pool:GAME_ITEMS.map(([id],i)=>({item:id,weight:i===10?1000:900}))}]}}
+function contentOf(s){return s.extra.content||defaultContent()}
+function contentItems(s){return contentOf(s).items}
+function validateContent(c,s){ensure(plain(c),'콘텐츠');const positive=n=>integer(n)&&n>0;const bounded=n=>integer(n)&&n<=1000000;
+ rows(c.items,'아이템',x=>ensure(/^[a-zA-Z0-9_-]{1,80}$/.test(x.id)&&!['__proto__','constructor','prototype'].includes(x.id)&&str(x.name)&&x.name.trim()&&str(x.category)&&bounded(x.price)&&bounded(x.sell)&&typeof x.shop==='boolean'&&str(x.description),'아이템 정의'));
+ const ids=new Set(c.items.map(x=>x.id)),has=k=>ids.has(k);
+ ensure(c.items.length<=1000&&c.items.length>0,'아이템 수');
+ rows(c.recipes,'레시피',x=>ensure(str(x.name)&&x.name.trim()&&has(x.mat)&&has(x.out)&&x.mat!==x.out&&positive(x.count)&&x.count<=1000&&positive(x.seconds)&&x.seconds<=2592000&&['craft','farm'].includes(x.facility),'레시피 정의'));
+ rows(c.gachas,'가챠',x=>{ensure(str(x.name)&&x.name.trim()&&bounded(x.cost)&&x.cost>0&&Array.isArray(x.pool)&&x.pool.length>0,'가챠 정의');const seen=new Set();let total=0;for(const a of x.pool){ensure(plain(a)&&has(a.item)&&!seen.has(a.item)&&positive(a.weight)&&a.weight<=10000,'가챠 확률');seen.add(a.item);total+=a.weight}ensure(total===10000,'가챠 확률 합계는 100%여야 합니다')});
+ ensure(Array.isArray(c.regions)&&c.regions.length>0,'지역');const names=new Set();for(const x of c.regions){ensure(plain(x)&&str(x.name)&&x.name.trim()&&!names.has(x.name)&&bounded(x.cost)&&Array.isArray(x.pool)&&x.pool.length>0&&x.pool.every(has),'지역 정의');names.add(x.name)}ensure(names.has('기본 마을'),'기본 마을 필요');
+ rows(c.events,'이벤트',x=>ensure(str(x.text)&&x.text.trim()&&(x.item===''||has(x.item))&&positive(x.weight)&&x.weight<=10000,'이벤트 정의'));
+ const e=s.extra;for(const k of [...Object.keys(e.stock||{}),...Object.keys(e.found||{}),...(e.jobs||[]).map(x=>x.output),...Object.values(e.rewardRules||{}).map(x=>x.item).filter(Boolean),...(e.rewardLog||[]).map(x=>x.item).filter(Boolean)])ensure(has(k),'연결된 아이템 삭제 불가: '+k);
+ for(const k of [e.region,...(e.visited||[])].filter(Boolean))ensure(names.has(k),'방문한 지역 삭제 불가: '+k);
+ return c
+}
 function validateState(s){
  ensure(plain(s)&&s.version===1,'저장 버전');normalize(s);ensure(plain(s.extra),'추가 데이터');
  rows(s.tasks,'의뢰',x=>{ensure(str(x.name)&&integer(x.reward)&&stamp(x.created)&&(x.completed===null||stamp(x.completed)),'의뢰 내용');if(x.due!==undefined)ensure(x.due===''||dateStr(x.due),'의뢰 마감일');if(x.repeat!==undefined)ensure(['none','daily','weekly','monthly'].includes(x.repeat),'의뢰 반복');for(const k of ['category','notes'])if(x[k]!==undefined)ensure(str(x[k]),'의뢰 '+k)});
@@ -52,12 +72,13 @@ function validateState(s){
  if(e.timer!==undefined)ensure(plain(e.timer)&&integer(e.timer.elapsed)&&(e.timer.start===null||stamp(e.timer.start)),'타이머');
  if(e.business!==undefined)ensure(plain(e.business)&&str(e.business.name)&&stamp(e.business.last),'가게');
  if(e.event!==undefined)ensure(plain(e.event)&&dateStr(e.event.date)&&str(e.event.text),'이벤트');
- if(e.region!==undefined)ensure(['기본 마을','바닷가 마을','산속 마을','대도시','시골 마을','폐역','온천 마을'].includes(e.region),'지역');
+ if(e.region!==undefined)ensure(str(e.region),'지역');
  if(e.visited!==undefined)ensure(Array.isArray(e.visited)&&e.visited.every(str),'방문 지역');
  if(e.lastExplore!==undefined)ensure(stamp(e.lastExplore),'탐험 시간');
  if(e.lastFind!==undefined)ensure(str(e.lastFind),'발견 기록');if(e.favorites!==undefined)ensure(Array.isArray(e.favorites)&&e.favorites.length<=12&&e.favorites.every(str)&&new Set(e.favorites).size===e.favorites.length,'즐겨찾기');
  if(e.rewardRules!==undefined){ensure(plain(e.rewardRules),'보상 설정');for(const [k,r] of Object.entries(e.rewardRules)){ensure(['diary','habit','project','goal','focus','task'].includes(k)&&plain(r)&&integer(r.gold)&&r.gold<=1000000&&integer(r.xp)&&r.xp<=1000000&&(r.item===undefined||r.item===null||str(r.item)),'보상 설정 '+k)}}
  if(e.rewardLog!==undefined){const keys=new Set();rows(e.rewardLog,'보상 기록',x=>{ensure(str(x.key)&&!keys.has(x.key)&&str(x.kind)&&str(x.name)&&str(x.category)&&integer(x.gold)&&integer(x.xp)&&stamp(x.time)&&(x.item===null||str(x.item)),'보상 기록');keys.add(x.key)})}
+ validateContent(contentOf(s),s);
  return s;
 }
 const fresh=()=>({version:1,tasks:[],transactions:[],diaries:[],habits:[]});
@@ -80,14 +101,13 @@ const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.
 const fmt=n=>n.toLocaleString('ko-KR');
 const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 
-const GAME_ITEMS=[['wood','나무 조각','재료',10],['seed','꽃씨','식물',15],['flower','들꽃','식물',30],['fish','작은 물고기','물고기',25],['shell','조개껍데기','수집품',20],['stone','반짝이는 돌','광물',20],['chair','나무 의자','가구',80],['tea','꽃차','음료',55],['stamp','기념 우표','수집품',40],['coat','갈색 외투','의상',100],['rare','오래된 오르골','희귀 수집품',250]];
 const GAME_FIELDS=['생활','창작','수집','경영','교류'];
 const REWARD_DEFAULTS={diary:{gold:10,xp:5},habit:{gold:5,xp:3},project:{gold:100,xp:30},goal:{gold:50,xp:20},focus:{gold:10,xp:5},task:{gold:0,xp:10}};
 const REWARD_NAMES={diary:'일기 작성 (하루 1회)',habit:'습관 완료 (하루 전체 1회)',project:'프로젝트 완료',goal:'목표 달성',focus:'집중 작업 25분 이상 (하루 1회)',task:'의뢰 완료 (화폐는 의뢰별 설정)'};
 function gameBalance(s){return s.transactions.reduce((n,t)=>n+t.amount,0)}
 function gameTrade(s,amount,name,meta={}){if(!Number.isSafeInteger(amount)||!Number.isSafeInteger(gameBalance(s)+amount)||gameBalance(s)+amount<0)throw Error('게임 화폐가 부족하거나 금액이 올바르지 않습니다.');s.transactions.push({...meta,id:id(),amount,name,time:Date.now()})}
 function gameXp(s,k,n){if(!GAME_FIELDS.includes(k)||!integer(n))throw Error('경험치 오류');s.extra.xp??={};const next=(s.extra.xp[k]||0)+n;if(!integer(next))throw Error('경험치 범위 초과');s.extra.xp[k]=next}
-function gameStock(s,k,n){if(!GAME_ITEMS.some(x=>x[0]===k)||!Number.isSafeInteger(n))throw Error('아이템 오류');s.extra.stock??={};s.extra.found??={};const q=(s.extra.stock[k]||0)+n;if(!integer(q))throw Error('재료 또는 아이템이 부족합니다');s.extra.stock[k]=q;if(n>0)s.extra.found[k]??=Date.now()}
+function gameStock(s,k,n){if(!contentItems(s).some(x=>x.id===k)||!Number.isSafeInteger(n))throw Error('아이템 오류');s.extra.stock??={};s.extra.found??={};const q=(s.extra.stock[k]||0)+n;if(!integer(q))throw Error('재료 또는 아이템이 부족합니다');s.extra.stock[k]=q;if(n>0)s.extra.found[k]??=Date.now()}
 function rewardRule(s,k){return s.extra.rewardRules?.[k]||REWARD_DEFAULTS[k]}
 function gameReward(s,key,kind,name,category,opts={}){
  s.extra.rewardLog??=[];if(s.extra.rewardLog.some(x=>x.key===key))return false;
