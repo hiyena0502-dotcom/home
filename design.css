@@ -251,5 +251,5 @@ footer { font-size: 10px; border-top-style: solid; }
   header { top: 0; }
 }
 
-/* Four daily shortcuts after simplifying the menu. */
-@media (max-width: 650px) { .nav { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+/* Village shortcuts. */
+@media (max-width: 650px) { .nav { grid-template-columns: repeat(5,minmax(0,1fr)); } }
