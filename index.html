@@ -55,6 +55,24 @@ function skillDefs(s){const overrides=contentOf(s).skillSettings||[];return SKIL
 function skillEffect(s,key){if(!hasSkill(s,key))return 0;return contentOf(s).skillSettings?.find(a=>a.id===key)?.value??SKILL_EFFECTS[key][0]}
 
 function contentItems(s){return contentOf(s).items}
+const ACHIEVEMENTS=[
+ ['task1','첫걸음','생활','tasks',1,20],['task10','차곡차곡','생활','tasks',10,100],['task50','꾸준한 하루','생활','tasks',50,300],
+ ['diary1','오늘의 기억','생활','diaries',1,20],['diary7','일주일의 기록','생활','diaries',7,70],['diary30','기억 수집가','생활','diaries',30,200],
+ ['habit7','작은 습관','생활','habitDays',7,50],['habit30','나만의 리듬','생활','habitDays',30,150],
+ ['project1','첫 완성','창작','projects',1,100],['project5','창작의 결실','창작','projects',5,300],['focus60','몰입의 시간','창작','minutes',60,70],['focus600','창작의 하루들','창작','minutes',600,300],
+ ['collect5','작은 보물함','수집','found',5,50],['collect20','수집가','수집','found',20,150],['collect50','보물 도감','수집','found',50,300],['travel3','여행의 시작','수집','regions',3,70],['travel7','넓은 세상','수집','regions',7,200],
+ ['produce10','손재주','경영','produced',10,80],['produce100','생산 전문가','경영','produced',100,250],['sell10','첫 단골','경영','sales',10,80],['sell100','번창하는 가게','경영','sales',100,250],
+ ['friend20','새로운 친구','교류','affinity',20,70],['friend50','오랜 친구','교류','affinity',50,150],['pet20','함께하는 하루','교류','bond',20,70],['event5','마을의 추억','교류','events',5,100]
+];
+const LEVEL_FEATURES=[['생활',3,'생활 기록 전문가','생활 Lv. 3 칭호'],['창작',3,'창작가','창작 Lv. 3 칭호'],['수집',3,'보물 탐험가','수집 Lv. 3 칭호'],['경영',3,'숙련 생산자','생산 대기열 40칸'],['교류',3,'마을 친구','교류 Lv. 3 칭호'],['경영',5,'전문 생산자','생산 대기열 50칸']];
+const SKILLS=[
+ ['daily','생활','일상의 보람',2,1,'','일기 보상 +5 G'],['habit','생활','습관의 힘',3,1,'daily','습관 보상 +5 G'],['goal','생활','목표 달성가',5,2,'habit','목표 보상 +25 G'],
+ ['focus','창작','몰입의 기술',2,1,'','집중 작업 보상 +5 G'],['finish','창작','완성의 기쁨',3,1,'focus','프로젝트 완료 보상 +25 G'],['master','창작','창작 전문가',5,2,'finish','프로젝트 완료 보상 추가 +50 G'],
+ ['travel','수집','가벼운 발걸음',2,1,'','여행 비용 10% 할인'],['explore','수집','탐험의 달인',3,1,'travel','탐험 경험치 +1 XP'],['voyage','수집','세계 여행자',5,2,'explore','여행 비용 추가 15% 할인'],
+ ['speed','경영','숙련된 손길',2,1,'','생산 시간 10% 감소'],['queue','경영','효율적인 작업장',3,1,'speed','생산 대기열 +10칸'],['factory','경영','생산 전문가',5,2,'queue','생산 시간 추가 10% 감소'],
+ ['talk','교류','다정한 인사',2,1,'','보상 대상 대화 호감도 +1'],['care','교류','따뜻한 손길',3,1,'talk','돌봄 교감도 +1'],['gift','교류','마음을 전하는 법',5,2,'care','좋아하거나 일반적인 선물 호감도 +2']
+];
+
 function validateContent(c,s){ensure(plain(c),'콘텐츠');const positive=n=>integer(n)&&n>0;const bounded=n=>integer(n)&&n<=1000000;
  rows(c.items,'아이템',x=>ensure(/^[a-zA-Z0-9_-]{1,80}$/.test(x.id)&&!['__proto__','constructor','prototype'].includes(x.id)&&str(x.name)&&x.name.trim()&&str(x.category)&&bounded(x.price)&&bounded(x.sell)&&typeof x.shop==='boolean'&&str(x.description),'아이템 정의'));
  const ids=new Set(c.items.map(x=>x.id)),has=k=>ids.has(k);
@@ -129,23 +147,6 @@ const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 
 const GAME_FIELDS=['생활','창작','수집','경영','교류'];
 
-const ACHIEVEMENTS=[
- ['task1','첫걸음','생활','tasks',1,20],['task10','차곡차곡','생활','tasks',10,100],['task50','꾸준한 하루','생활','tasks',50,300],
- ['diary1','오늘의 기억','생활','diaries',1,20],['diary7','일주일의 기록','생활','diaries',7,70],['diary30','기억 수집가','생활','diaries',30,200],
- ['habit7','작은 습관','생활','habitDays',7,50],['habit30','나만의 리듬','생활','habitDays',30,150],
- ['project1','첫 완성','창작','projects',1,100],['project5','창작의 결실','창작','projects',5,300],['focus60','몰입의 시간','창작','minutes',60,70],['focus600','창작의 하루들','창작','minutes',600,300],
- ['collect5','작은 보물함','수집','found',5,50],['collect20','수집가','수집','found',20,150],['collect50','보물 도감','수집','found',50,300],['travel3','여행의 시작','수집','regions',3,70],['travel7','넓은 세상','수집','regions',7,200],
- ['produce10','손재주','경영','produced',10,80],['produce100','생산 전문가','경영','produced',100,250],['sell10','첫 단골','경영','sales',10,80],['sell100','번창하는 가게','경영','sales',100,250],
- ['friend20','새로운 친구','교류','affinity',20,70],['friend50','오랜 친구','교류','affinity',50,150],['pet20','함께하는 하루','교류','bond',20,70],['event5','마을의 추억','교류','events',5,100]
-];
-const LEVEL_FEATURES=[['생활',3,'생활 기록 전문가','생활 Lv. 3 칭호'],['창작',3,'창작가','창작 Lv. 3 칭호'],['수집',3,'보물 탐험가','수집 Lv. 3 칭호'],['경영',3,'숙련 생산자','생산 대기열 40칸'],['교류',3,'마을 친구','교류 Lv. 3 칭호'],['경영',5,'전문 생산자','생산 대기열 50칸']];
-const SKILLS=[
- ['daily','생활','일상의 보람',2,1,'','일기 보상 +5 G'],['habit','생활','습관의 힘',3,1,'daily','습관 보상 +5 G'],['goal','생활','목표 달성가',5,2,'habit','목표 보상 +25 G'],
- ['focus','창작','몰입의 기술',2,1,'','집중 작업 보상 +5 G'],['finish','창작','완성의 기쁨',3,1,'focus','프로젝트 완료 보상 +25 G'],['master','창작','창작 전문가',5,2,'finish','프로젝트 완료 보상 추가 +50 G'],
- ['travel','수집','가벼운 발걸음',2,1,'','여행 비용 10% 할인'],['explore','수집','탐험의 달인',3,1,'travel','탐험 경험치 +1 XP'],['voyage','수집','세계 여행자',5,2,'explore','여행 비용 추가 15% 할인'],
- ['speed','경영','숙련된 손길',2,1,'','생산 시간 10% 감소'],['queue','경영','효율적인 작업장',3,1,'speed','생산 대기열 +10칸'],['factory','경영','생산 전문가',5,2,'queue','생산 시간 추가 10% 감소'],
- ['talk','교류','다정한 인사',2,1,'','보상 대상 대화 호감도 +1'],['care','교류','따뜻한 손길',3,1,'talk','돌봄 교감도 +1'],['gift','교류','마음을 전하는 법',5,2,'care','좋아하거나 일반적인 선물 호감도 +2']
-];
 function hasSkill(s,key){return (s.extra.skills||[]).includes(key)}
 function skillPoints(s,k){return gameLevel(s,k)-1-SKILLS.filter(a=>a[1]===k&&hasSkill(s,a[0])).reduce((n,a)=>n+a[4],0)}
 function unlockSkill(s,key){const a=SKILLS.find(x=>x[0]===key);if(!a)throw Error('스킬 없음');if(hasSkill(s,key))return false;if(gameLevel(s,a[1])<a[3]||skillPoints(s,a[1])<a[4]||(a[5]&&!hasSkill(s,a[5])))throw Error('스킬 해금 조건을 충족하지 못했습니다');(s.extra.skills??=[]).push(key);return true}
