@@ -95,7 +95,7 @@ window.renderHome=()=>{applyPreferences();const source=contentItems(state);if(so
  const f=$('favoriteList');f.replaceChildren();for(const key of favorites().filter(menuVisible)){const entry=menuEntries.find(m=>m.key===key);if(entry){const b=act('',()=>go(key)),copy=node('span','','favoriteCopy'),number=node('span',String(menuEntries.indexOf(entry)+1).padStart(2,'0'),'favoriteNumber');number.setAttribute('aria-hidden','true');copy.append(node('small',entry.group),node('strong',entry.label));b.append(number,copy);b.dataset.favoriteGroup=entry.group;f.append(b)}}if(!f.children.length)f.append(node('p','편집을 눌러 자주 쓰는 메뉴를 등록하세요.','homeEmpty'));
  applyWidgetLayout();if(!memoDirty)$('homeMemo').value=E().homeMemo||'';
  const d=today();
- widget('homeTasks',state.tasks.filter(x=>x.completed===null).slice(0,widgetLimit('tasks')),'진행 중인 의뢰가 없습니다.',x=>line(x.name,x.due?'마감 '+x.due:'',act('완료',()=>complete(x))));
+ widget('homeTasks',state.tasks.filter(x=>x.completed===null).slice(0,widgetLimit('tasks')),'진행 중인 할 일이 없습니다.',x=>line(x.name,x.due?'마감 '+x.due:'',act('완료',()=>complete(x))));
  widget('homeSchedule',get('calendar').filter(x=>occurs(x,d)).slice(0,widgetLimit('schedule')),'오늘 등록된 일정이 없습니다.',x=>line(x.title,x.kind));
  widget('homeHabits',state.habits.slice(0,widgetLimit('habits')),'등록된 습관이 없습니다.',x=>line(x.name,x.days.includes(d)?'완료':'미완료',act(x.days.includes(d)?'취소':'체크',()=>save(s=>{const a=s.habits.find(y=>y.id===x.id);if(!a)return;if(a.days.includes(d))a.days=a.days.filter(y=>y!==d);else{a.days.push(d);gameReward(s,'habit:'+d,'habit','습관 완료','생활')}}))));
  widget('homeDiaries',[...state.diaries].sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated).slice(0,widgetLimit('diaries')),'작성한 일기가 없습니다.',x=>line(x.title,x.date+' · '+x.mood));
