@@ -60,7 +60,7 @@ function drawMenu(){drawFavoriteOrder();const box=$('menuResults'),q=$('menuQuer
 function menuDialog(mode){menuMode=mode;$('menuDialogTitle').textContent=mode==='favorites'?'즐겨찾기 편집':'메뉴 검색';$('menuQuery').value='';drawMenu();if(!$('menuDialog').open)$('menuDialog').showModal();$('menuQuery').focus()}
 $('menuSearchOpen').onclick=()=>menuDialog('search');$('editFavorites').onclick=()=>menuDialog('favorites');$('closeMenuDialog').onclick=()=>$('menuDialog').close();$('menuQuery').oninput=drawMenu;$('menuQuery').addEventListener('keydown',e=>{if(e.key==='Enter'&&menuMode==='search'){e.preventDefault();$('menuResults').querySelector('.menuResult>button:first-child:not(:disabled)')?.click()}});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){e.preventDefault();menuDialog('search')}});
 $('homeCalendar').onclick=()=>open('calendar');$('homeProjects').onclick=()=>open('projects');
-function widget(id,entries,empty,make){const p=$(id);p.replaceChildren();if(!entries.length){p.append(node('p',empty,'homeEmpty'));return}for(const x of entries)p.append(make(x))}
+function widget(id,entries,empty,make){const p=$(id);if(p.closest('[data-widget]')?.hidden)return;p.replaceChildren();if(!entries.length){p.append(node('p',empty,'homeEmpty'));return}for(const x of entries)p.append(make(x))}
 function line(title,detail,action){const row=node('div','','homeLine');row.append(node('span',title));if(detail)row.append(node('small',detail));if(action)row.append(action);return row}
 
 const widgetNames={overview:'오늘의 현황',tasks:'오늘의 할 일',schedule:'오늘의 일정',habits:'생활 기록',diaries:'최근 일기',projects:'진행 중인 창작',rewards:'최근 보상',memo:'나의 메모',growth:'성장 현황',environment:'마을 환경'};
@@ -80,10 +80,11 @@ $('saveHomeMemo').onclick=()=>{const value=$('homeMemo').value;if(save(s=>{s.ext
 $('homeGrowth').onclick=()=>open('achievements');$('homeEnvironment').onclick=()=>open('travel');
 function environmentText(env){return env.region+' · '+env.season+' · '+env.weather+' · '+env.period+' '+env.time}
 function environmentPanel(p,s=state){const env=worldEnvironment(s),b=node('div','','worldEnvironment');b.append(node('strong',env.season+' · '+env.weather),node('p',env.region+' · '+env.date+' · '+env.period+' '+env.time),node('p','게임 내 가상 날씨 · 한국 시간 기준','muted'));p.append(b)}
-function refreshWorldHome(){const p=$('worldHome');if(!p)return;p.replaceChildren();environmentPanel(p)}
+function refreshWorldHome(){const p=$('worldHome');if(!p||document.hidden||$('home').classList.contains('hidden')||p.closest('[data-widget]')?.hidden)return;p.replaceChildren();environmentPanel(p)}
 
 
-window.renderHome=()=>{drawQuickNavigation();items=contentItems(state).map(x=>[x.id,x.name,x.category,x.price,x.sell,x.shop,x.description]);
+let renderedItemSource=null;
+window.renderHome=()=>{const source=contentItems(state);if(source!==renderedItemSource){items=source.map(x=>[x.id,x.name,x.category,x.price,x.sell,x.shop,x.description]);renderedItemSource=source}if($('home').classList.contains('hidden'))return;drawQuickNavigation();
  const f=$('favoriteList');f.replaceChildren();for(const key of favorites()){const entry=menuEntries.find(m=>m.key===key);if(entry)f.append(act(entry.label,()=>go(key)))}if(!f.children.length)f.append(node('p','편집을 눌러 자주 쓰는 메뉴를 등록하세요.','homeEmpty'));
  applyWidgetLayout();refreshWorldHome();if(!memoDirty)$('homeMemo').value=E().homeMemo||'';widget('homeGrowthList',GAME_FIELDS,'성장 기록 없음',k=>line(k,'Lv. '+gameLevel(state,k)+' · '+fmt(E().xp?.[k]||0)+' XP'));
  const d=today();
@@ -339,5 +340,6 @@ p.append(node('h3','백업 불러오기'),node('p','통합 백업과 이전 텍�
 document.querySelectorAll('[data-page], .back, #openTasks, #openWallet').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-module]').forEach(x=>x.removeAttribute('aria-current'))}));
 window.renderApp=renderApp;
 setInterval(refreshWorldHome,60000);
-setInterval(()=>{if($('jobQueue')){const old=$('jobQueue');const ready=get('jobs').filter(j=>(!j.facility||j.facility===active)&&j.end<=Date.now()).length;if(Number(old.dataset.ready)!==ready){const tmp=node('div');jobs(tmp);old.replaceWith(tmp.firstChild)}}const b=businessList(state).find(x=>x.id===selectedBusiness),bi=$('businessIncome');if(b&&bi)bi.textContent='판매 기회 '+businessSlots(b)+'회 · 1분마다 누적';const t=E().timer,c=$('focusClock');if(c&&t){const n=Math.floor((t.elapsed+(t.start?Date.now()-t.start:0))/1000);c.textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')}},1000);
+function tickActiveModule(){if(document.hidden||$('apps').classList.contains('hidden'))return;if($('jobQueue')){const old=$('jobQueue');const ready=get('jobs').filter(j=>(!j.facility||j.facility===active)&&j.end<=Date.now()).length;if(Number(old.dataset.ready)!==ready){const tmp=node('div');jobs(tmp);old.replaceWith(tmp.firstChild)}}const bi=$('businessIncome'),b=bi?businessList(state).find(x=>x.id===selectedBusiness):null;if(b&&bi)bi.textContent='판매 기회 '+businessSlots(b)+'회 · 1분마다 누적';const t=E().timer,c=$('focusClock');if(c&&t){const n=Math.floor((t.elapsed+(t.start?Math.max(0,Date.now()-t.start):0))/1000);c.textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':')}}
+setInterval(tickActiveModule,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickActiveModule();refreshWorldHome()}});
 })();
