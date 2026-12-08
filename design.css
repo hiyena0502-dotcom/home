@@ -239,3 +239,14 @@ footer { font-size: 10px; border-top-style: solid; }
   .hero h2 { font-size: 28px; }
   .favoriteList { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* Center the compact window vertically and scroll its contents inside. */
+@media (min-width: 651px) {
+  body { min-height: 100dvh; display: grid; place-items: center; padding-block: 32px; }
+  .shell { height: min(820px, calc((100dvh - 96px) / .88)); overflow: hidden; }
+  .desktopBar { flex: 0 0 auto; }
+  .layout { flex: 1; min-height: 0; overflow: hidden; }
+  aside { position: static; height: 100%; max-height: none; min-height: 0; border-bottom-left-radius: 0; }
+  .workspace { height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  header { top: 0; }
+}
