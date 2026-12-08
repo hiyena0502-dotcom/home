@@ -55,6 +55,7 @@ function skillDefs(s){const overrides=contentOf(s).skillSettings||[];return SKIL
 function skillEffect(s,key){if(!hasSkill(s,key))return 0;return contentOf(s).skillSettings?.find(a=>a.id===key)?.value??SKILL_EFFECTS[key][0]}
 
 function contentItems(s){return contentOf(s).items}
+const GAME_FIELDS=['생활','창작','수집','경영','교류'];
 const ACHIEVEMENTS=[
  ['task1','첫걸음','생활','tasks',1,20],['task10','차곡차곡','생활','tasks',10,100],['task50','꾸준한 하루','생활','tasks',50,300],
  ['diary1','오늘의 기억','생활','diaries',1,20],['diary7','일주일의 기록','생활','diaries',7,70],['diary30','기억 수집가','생활','diaries',30,200],
@@ -81,7 +82,7 @@ function validateContent(c,s){ensure(plain(c),'콘텐츠');const positive=n=>int
  rows(c.gachas,'가챠',x=>{ensure(str(x.name)&&x.name.trim()&&bounded(x.cost)&&x.cost>0&&Array.isArray(x.pool)&&x.pool.length>0,'가챠 정의');const seen=new Set();let total=0;for(const a of x.pool){ensure(plain(a)&&has(a.item)&&!seen.has(a.item)&&positive(a.weight)&&a.weight<=10000,'가챠 확률');seen.add(a.item);total+=a.weight}ensure(total===10000,'가챠 확률 합계는 100%여야 합니다')});
  ensure(Array.isArray(c.regions)&&c.regions.length>0,'지역');const names=new Set();for(const x of c.regions){ensure(plain(x)&&str(x.name)&&x.name.trim()&&!names.has(x.name)&&bounded(x.cost)&&Array.isArray(x.pool)&&x.pool.length>0&&x.pool.every(has),'지역 정의');names.add(x.name)}ensure(names.has('기본 마을'),'기본 마을 필요');
  rows(c.events,'이벤트',x=>{ensure(str(x.text)&&x.text.trim()&&(x.item===''||has(x.item))&&positive(x.weight)&&x.weight<=10000,'이벤트 정의');if(x.region!==undefined)ensure(x.region===''||names.has(x.region),'이벤트 지역');if(x.minAffinity!==undefined)ensure(bounded(x.minAffinity),'이벤트 호감도');if(x.gold!==undefined)ensure(bounded(x.gold),'이벤트 보상');if(x.month!==undefined)ensure(integer(x.month)&&x.month<=12,'이벤트 월');if(x.once!==undefined)ensure(typeof x.once==='boolean','이벤트 1회 조건');for(const [k,values] of [['season',WORLD_SEASONS],['weather',WORLD_WEATHER],['period',WORLD_PERIODS]])if(x[k]!==undefined)ensure(x[k]===''||values.includes(x[k]),'이벤트 환경 조건')});
- if(c.achievements!==undefined){rows(c.achievements,'업적 정의',a=>ensure(/^[a-zA-Z0-9_-]{1,80}$/.test(a.id)&&str(a.name)&&a.name.trim()&&['생활','창작','수집','경영','교류'].includes(a.category)&&['tasks','diaries','habitDays','projects','minutes','found','regions','produced','sales','affinity','bond','events'].includes(a.metric)&&positive(a.target)&&a.target<=1000000000&&bounded(a.gold),'업적 정의'));ensure(c.achievements.length<=300,'업적 최대 300개');for(const a of s.extra.achievementLog||[])ensure(c.achievements.some(x=>x.id===a.id),'달성한 업적 삭제 불가: '+a.id)}
+ if(c.achievements!==undefined){rows(c.achievements,'업적 정의',a=>ensure(/^[a-zA-Z0-9_-]{1,80}$/.test(a.id)&&str(a.name)&&a.name.trim()&&['생활','창작','수집','경영','교류'].includes(a.category)&&['tasks','diaries','habitDays','projects','minutes','found','regions','produced','sales','affinity','bond','events'].includes(a.metric)&&positive(a.target)&&a.target<=1000000000&&bounded(a.gold),'업적 정의'));ensure(c.achievements.length<=300,'업적 최대 300개');for(const a of s.extra.achievementLog||[])ensure(c.achievements.some(x=>x.id===a.id),'달성한 업적 삭제 불가: '+a.id);for(const a of s.transactions||[])if(a.achievementId)ensure(c.achievements.some(x=>x.id===a.achievementId),'수령한 업적 삭제 불가: '+a.achievementId)}
  if(c.skillSettings!==undefined){rows(c.skillSettings,'스킬 설정',a=>ensure(Object.hasOwn(SKILL_EFFECTS,a.id)&&str(a.name)&&a.name.trim()&&integer(a.value)&&a.value<=SKILL_EFFECTS[a.id][1],'스킬 수치'));ensure(c.skillSettings.length<=15,'스킬 설정 수')}
  const e=s.extra;for(const k of [...Object.keys(e.stock||{}),...Object.keys(e.found||{}),...(e.jobs||[]).map(x=>x.output),...Object.values(e.rewardRules||{}).map(x=>x.item).filter(Boolean),...(e.rewardLog||[]).map(x=>x.item).filter(Boolean),...Object.keys(e.locks||{}),...(e.business?.listings||[]).map(x=>x.item),...(e.businesses||[]).flatMap(b=>(b.listings||[]).map(x=>x.item)),...(e.npc||[]).flatMap(x=>[...(x.loved||[]),...(x.disliked||[])]),...(e.rooms||[]).flatMap(x=>(x.furniture||[]).map(a=>a.item))])ensure(has(k),'연결된 아이템 삭제 불가: '+k);
  for(const k of [e.region,...(e.visited||[]),...(e.properties||[]).map(x=>x.region)].filter(Boolean))ensure(names.has(k),'방문한 지역 삭제 불가: '+k);
@@ -145,7 +146,7 @@ const id=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.
 const fmt=n=>n.toLocaleString('ko-KR');
 const day=d=>new Date(d).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'});
 
-const GAME_FIELDS=['생활','창작','수집','경영','교류'];
+
 
 function hasSkill(s,key){return (s.extra.skills||[]).includes(key)}
 function skillPoints(s,k){return gameLevel(s,k)-1-SKILLS.filter(a=>a[1]===k&&hasSkill(s,a[0])).reduce((n,a)=>n+a[4],0)}
@@ -158,8 +159,8 @@ function productionLimit(s){return (gameLevel(s,'경영')>=5?50:gameLevel(s,'경
 function metricValues(s){const e=s.extra;return {tasks:s.transactions.filter(x=>x.taskId).length,diaries:new Set(s.diaries.map(x=>x.date)).size,habitDays:new Set(s.habits.flatMap(x=>x.days)).size,projects:(e.projects||[]).filter(x=>x.value===100).length,minutes:Math.floor((e.sessions||[]).reduce((n,x)=>n+x.duration,0)/60000),found:Object.keys(e.found||{}).length,regions:new Set(e.visited||[]).size,produced:e.progressCounters?.produced||0,sales:(e.closedBusinessSales||0)+(e.business?.sales||0)+(e.businesses||[]).reduce((n,b)=>n+(b.sales||0),0),affinity:Math.max(0,...(e.npc||[]).map(x=>x.affinity||0)),bond:Math.max(0,...(e.pets||[]).map(x=>x.bond||0)),events:(e.eventHistory||[]).length}}
 function bumpProgress(s,k,n){if(!integer(n))throw Error('활동 기록 오류');s.extra.progressCounters??={};const next=(s.extra.progressCounters[k]||0)+n;if(!integer(next))throw Error('활동 기록 범위 초과');s.extra.progressCounters[k]=next}
 function syncAchievements(s){const e=s.extra;e.achievementLog??=[];const m=metricValues(s),seen=new Set(e.achievementLog.map(x=>x.id));for(const [id,title,category,metric,target,gold] of achievementDefs(s))if(!seen.has(id)&&m[metric]>=target)e.achievementLog.push({id,time:Date.now(),claimed:null});}
-function claimAchievement(s,key){syncAchievements(s);const a=achievementDefs(s).find(x=>x[0]===key),log=s.extra.achievementLog.find(x=>x.id===key);if(!a||!log||log.claimed!==null)return false;gameTrade(s,a[5],'업적: '+a[1],{achievementId:key});log.claimed=Date.now();return true}
-function claimLevel(s,k,level){if(!GAME_FIELDS.includes(k)||!integer(level)||level<2||level>gameLevel(s,k))throw Error('아직 달성하지 않은 레벨입니다');s.extra.levelClaims??={};const last=s.extra.levelClaims[k]||1;if(level<=last)return false;if(level!==last+1)throw Error('이전 레벨 보상을 먼저 받아 주세요');gameTrade(s,Math.min(1000,level*20),k+' 레벨 '+level+' 보상',{levelKey:k+':'+level});s.extra.levelClaims[k]=level;return true}
+function claimAchievement(s,key){syncAchievements(s);const a=achievementDefs(s).find(x=>x[0]===key),log=s.extra.achievementLog.find(x=>x.id===key);if(!a||!log||log.claimed!==null||s.transactions.some(x=>x.achievementId===key))return false;gameTrade(s,a[5],'업적: '+a[1],{achievementId:key});log.claimed=Date.now();return true}
+function claimLevel(s,k,level){if(!GAME_FIELDS.includes(k)||!integer(level)||level<2||level>gameLevel(s,k))throw Error('아직 달성하지 않은 레벨입니다');s.extra.levelClaims??={};const last=s.extra.levelClaims[k]||1;if(level<=last||s.transactions.some(x=>x.levelKey===k+':'+level))return false;if(level!==last+1)throw Error('이전 레벨 보상을 먼저 받아 주세요');gameTrade(s,Math.min(1000,level*20),k+' 레벨 '+level+' 보상',{levelKey:k+':'+level});s.extra.levelClaims[k]=level;return true}
 
 const REWARD_DEFAULTS={diary:{gold:10,xp:5},habit:{gold:5,xp:3},project:{gold:100,xp:30},goal:{gold:50,xp:20},focus:{gold:10,xp:5},task:{gold:0,xp:10}};
 const REWARD_NAMES={diary:'일기 작성 (하루 1회)',habit:'습관 완료 (하루 전체 1회)',project:'프로젝트 완료',goal:'목표 달성',focus:'집중 작업 25분 이상 (하루 1회)',task:'의뢰 완료 (화폐는 의뢰별 설정)'};
@@ -170,7 +171,7 @@ function furnitureUsed(s,k){return (s.extra.rooms||[]).reduce((n,r)=>n+(r.furnit
 function gameStock(s,k,n){if(!contentItems(s).some(x=>x.id===k)||!Number.isSafeInteger(n))throw Error('아이템 오류');s.extra.stock??={};s.extra.found??={};const q=(s.extra.stock[k]||0)+n;if(!integer(q))throw Error('재료 또는 아이템이 부족합니다');if(n<0&&q<furnitureUsed(s,k))throw Error('방에 배치된 가구를 먼저 회수하세요.');s.extra.stock[k]=q;if(n>0)s.extra.found[k]??=Date.now()}
 function rewardRule(s,k){return s.extra.rewardRules?.[k]||REWARD_DEFAULTS[k]}
 function gameReward(s,key,kind,name,category,opts={}){
- s.extra.rewardLog??=[];if(s.extra.rewardLog.some(x=>x.key===key))return false;
+ s.extra.rewardLog??=[];if(s.extra.rewardLog.some(x=>x.key===key)||s.transactions.some(x=>x.rewardKey===key))return false;
  const rule=rewardRule(s,kind),gold=(opts.gold??rule.gold)+skillGold(s,kind),xp=rule.xp;
  if(!integer(gold)||!integer(xp))throw Error('보상 설정 오류');
  const gift=rule.item||null;
