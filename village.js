@@ -21,10 +21,14 @@ const VILLAGE_PETS = [
 function ensureVillage(s,now=Date.now()) {
   const e=s.extra??={};
   if(!e.village){
-    e.village={version:1,started:false,guideCollapsed:false,claims:[],progress:Object.fromEntries(VILLAGE_GUIDE.map(x=>[x.key,0])),adopted:[],ordersDate:'',orders:[],orderHistory:[]};
+    e.village={version:1,started:false,guideCollapsed:false,claims:[],progress:Object.fromEntries(VILLAGE_GUIDE.map(x=>[x.key,0])),adopted:[],adoptionLinks:{},ordersDate:'',orders:[],orderHistory:[]};
     const available=new Set(contentItems(s).map(x=>x.id));
     e.npc??=[];
     for(const source of VILLAGE_RESIDENTS)if(!e.npc.some(x=>x.id===source.id))e.npc.push({...structuredClone(source),created:now,homeRegion:'기본 마을',affinity:0,loved:source.loved.filter(x=>available.has(x)),disliked:source.disliked.filter(x=>available.has(x))});
+  }
+  if(e.village.adoptionLinks===undefined){
+    e.village.adoptionLinks={};const linked=new Set();
+    for(const key of e.village.adopted){const template=VILLAGE_PETS.find(x=>x.key===key);const pet=(e.pets||[]).find(x=>!linked.has(x.id)&&(x.adoptionKey===key||(x.title===template.title&&x.kind===template.kind)||(x.kind===template.kind&&x.notes===template.notes)));if(pet){e.village.adoptionLinks[key]=pet.id;linked.add(pet.id)}}
   }
   refreshVillageOrders(s,now);
   return e.village;
@@ -72,11 +76,12 @@ function claimVillageGuide(s,key){
   if(v.claims.includes(key))throw Error('이미 받은 안내 보상입니다.');
   v.claims.push(key);if(v.claims.length===VILLAGE_GUIDE.length)v.guideCollapsed=true;gameTrade(s,step.gold,step.title+' 완료',{villageKey:'guide-'+key});gameXp(s,step.field,5);
 }
+function currentVillagePet(s,key){const linked=s.extra.village?.adoptionLinks?.[key];return (s.extra.pets||[]).find(x=>x.adoptionKey===key||x.id===linked)}
 function adoptVillagePet(s,key){
   const v=ensureVillage(s),pet=VILLAGE_PETS.find(x=>x.key===key);if(!pet)throw Error('입양할 동물을 찾을 수 없습니다.');
-  if(v.adopted.includes(key))throw Error('이미 입양한 친구입니다.');
+  if(currentVillagePet(s,key))throw Error('이미 함께 지내는 친구입니다.');
   if(v.adopted.length)gameTrade(s,-100,pet.title+' 입양 준비',{source:'adoption'});
-  (s.extra.pets??=[]).push({id:id(),title:pet.title,kind:pet.kind,notes:pet.notes,created:Date.now(),bond:0,care:{food:70,clean:70,energy:70,fun:70,love:70}});v.adopted.push(key);
+  const petId=id();(s.extra.pets??=[]).push({id:petId,adoptionKey:key,title:pet.title,kind:pet.kind,notes:pet.notes,created:Date.now(),bond:0,care:{food:70,clean:70,energy:70,fun:70,love:70}});v.adoptionLinks[key]=petId;if(!v.adopted.includes(key))v.adopted.push(key);
 }
 function villageAvailableStock(s,key){return s.extra.locks?.[key]?0:Math.max(0,(s.extra.stock?.[key]||0)-reservedStock(s,key))}
 function deliverVillageOrder(s,key){
@@ -102,6 +107,8 @@ function validateVillageState(s){
   const keys=VILLAGE_GUIDE.map(x=>x.key);ensure(plain(v.progress)&&keys.every(k=>integer(v.progress[k])),'마을 안내 진행');
   ensure(Array.isArray(v.claims)&&new Set(v.claims).size===v.claims.length&&v.claims.every(k=>keys.includes(k)),'마을 안내 보상');
   ensure(Array.isArray(v.adopted)&&new Set(v.adopted).size===v.adopted.length&&v.adopted.every(k=>VILLAGE_PETS.some(x=>x.key===k)),'입양 기록');
+  if(v.adoptionLinks!==undefined)ensure(plain(v.adoptionLinks)&&Object.entries(v.adoptionLinks).every(([key,value])=>VILLAGE_PETS.some(x=>x.key===key)&&str(value)&&value.length>0),'입양 친구 연결');
+  for(const pet of s.extra.pets||[])if(pet.adoptionKey!==undefined)ensure(VILLAGE_PETS.some(x=>x.key===pet.adoptionKey),'입양 동물 종류');
   ensure(v.ordersDate===''||dateStr(v.ordersDate),'주문 날짜');
   for(const [list,name] of [[v.orders,'주민 주문'],[v.orderHistory,'납품 기록']]){
     rows(list,name,x=>{ensure(str(x.residentId)&&str(x.residentName)&&str(x.item)&&str(x.itemName)&&str(x.message)&&dateStr(x.date)&&integer(x.quantity)&&x.quantity>0&&x.quantity<=100&&integer(x.gold)&&x.gold<=1000000&&integer(x.xp)&&x.xp<=1000&&integer(x.affinity)&&['farm','craft'].includes(x.facility)&&(x.deliveredAt===null||stamp(x.deliveredAt)),name)});
@@ -110,4 +117,4 @@ function validateVillageState(s){
 }
 
 // The one-time migration adds playable residents without replacing existing records.
-try{if(!blocked){validateState(state);if(!state.extra.village||state.extra.village.ordersDate!==day(Date.now()))change(s=>ensureVillage(s))}}catch(e){blocked=true;notice('마을 데이터를 확인할 수 없습니다. 설정·백업에서 복구해 주세요.');console.error(e)}
+try{if(!blocked){validateState(state);if(!state.extra.village||state.extra.village.adoptionLinks===undefined||state.extra.village.ordersDate!==day(Date.now()))change(s=>ensureVillage(s))}}catch(e){enterRecoveryMode('마을 데이터를 확인할 수 없습니다. 원본은 보관되어 있습니다. 설정·백업에서 복구해 주세요.');console.error(e)}
