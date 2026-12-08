@@ -253,3 +253,39 @@ footer { font-size: 10px; border-top-style: solid; }
 
 /* Village shortcuts. */
 @media (max-width: 650px) { .nav { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+
+/* Village journeys, ready actions and resident requests. */
+.villageHub { display:grid; gap:12px; margin-top:18px; }
+.journeyPanel { background:var(--paper); border:1px solid var(--line); border-radius:7px; padding:15px; box-shadow:var(--window-shadow); min-width:0; }
+.journeyPanel .widgetHead { margin-bottom:10px; flex-wrap:wrap; }
+.journeyPanel h2 { font-size:16px; }
+.journeyPanel > button { margin-top:12px; background:#f2d58b; }
+.journeySteps { display:grid; gap:7px; margin-top:12px; }
+.journeyStep { display:flex; align-items:center; gap:12px; padding:10px; background:#faf3e2; border:1px solid #e4d2ae; border-radius:5px; }
+.journeyCopy { flex:1; min-width:0; }
+.journeyCopy strong { display:block; font-size:13px; }
+.journeyCopy small { display:block; margin-top:3px; font-size:11px; color:var(--muted); }
+.journeyStep.claimed { background:#f0f0e2; border-color:#d5d6b8; }
+.journeyStep.ready { border-color:#ae8b4e; background:#f6e6bd; }
+.journeyActions { flex-shrink:0; }.journeyActions button { font-size:11px; }
+.villageNotices .homeEmpty { margin:10px 0; padding:12px; }
+.growthSummary { padding:0 0 13px; margin-bottom:13px; border-bottom:1px solid var(--line); }
+.growthSummary .homeLine { padding:0; border:0; }.growthSummary .progress { height:7px; margin:9px 0 5px; }
+.growthSummary button { width:100%; text-align:left; margin-top:7px; padding:6px 8px; font-size:11px; min-height:30px; }
+.homeWidgets h3.nearAchievementTitle { font-size:13px; margin:16px 0 5px; }
+.adoptionPanel { margin:16px 0 22px; }.adoptionPanel h3 { font-size:17px; }
+.adoptionGrid,.orderGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:12px; margin-top:12px; }
+.adoptionCard,.orderCard { padding:16px; border:1px solid var(--line); border-radius:7px; background:var(--paper); min-width:0; overflow-wrap:anywhere; }
+.adoptionCard { display:flex; flex-direction:column; gap:10px; }.adoptionCard button { margin-top:auto; }
+.orderCard h3 { margin:0 0 12px; font-size:16px; }.orderCard>p { margin:8px 0; font-size:13px; }
+.orderCard .orderRequirement { font-weight:700; padding:9px 0; border-top:1px dashed var(--line); border-bottom:1px dashed var(--line); }
+.orderCard .actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:12px; }
+.orderCard .actions button:first-child:not(:disabled) { background:#efd38e; border-color:#b89962; }
+.orderCard.fulfilled { background:#f0efdf; }.orderStatus { font-weight:700; color:#586440; }
+.creationPanel,.recordManagement,.orderHistory { padding:12px; margin-top:16px; border:1px solid var(--line); border-radius:6px; background:var(--paper); }
+.creationPanel summary,.recordManagement summary,.orderHistory summary { cursor:pointer; font-size:12px; font-weight:700; padding:2px; }
+.creationPanel[open] summary { margin-bottom:10px; }.creationPanel .fields { margin-bottom:0; }
+.recordManagement { margin-top:12px; padding:8px; background:#faf5e9; }.recordManagement[open] { display:flex; flex-wrap:wrap; gap:6px; }
+.recordManagement summary { width:100%; }.recordManagement button { font-size:11px; padding:5px 8px; }
+.playActions { padding-top:12px; border-top:1px solid var(--line); }.playActions button { background:#f2e3bd; }
+@media(max-width:650px) { .journeyPanel { padding:12px; }.journeyStep { align-items:flex-start; gap:7px; }.journeyActions button { padding:7px; }.adoptionGrid,.orderGrid { grid-template-columns:1fr; }.villageHub { margin-top:14px; } }
