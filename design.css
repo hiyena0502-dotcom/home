@@ -250,3 +250,6 @@ footer { font-size: 10px; border-top-style: solid; }
   .workspace { height: 100%; min-height: 0; overflow: auto; overscroll-behavior: contain; }
   header { top: 0; }
 }
+
+/* Four daily shortcuts after simplifying the menu. */
+@media (max-width: 650px) { .nav { grid-template-columns: repeat(4,minmax(0,1fr)); } }
