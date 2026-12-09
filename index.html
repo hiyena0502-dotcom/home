@@ -816,6 +816,7 @@ body{background:#0f1a0c}
   <div id="scene" class="scene">
     <div id="sceneWorld" class="scene-world">
       <svg id="sceneSvg" viewBox="0 0 384 256" aria-hidden="true"></svg>
+      <div class="layer" id="doorLayer"></div>
       <div class="layer" id="plotLayer"></div>
       <div class="layer" id="resNodeLayer"></div>
       <div class="layer" id="villagerLayer"></div>
@@ -3495,12 +3496,14 @@ MATERIALS.wood.name='목재'; MATERIALS.stone.name='돌';
 
 /* 밭 칸을 밝고 또렷하게 (기존 plotSVG 대체) */
 function plotSVG(p){
-  var o='', yy;
-  o+=r(0,0,18,18,'#8d6138');
-  o+=r(0,0,18,2,'#a9784a');
-  o+=r(0,16,18,2,'#5c3d22');
+  var o='', yy, xx;
+  o+=r(0,0,18,18,'#7f5731');
+  o+=r(0,0,18,1,'#a9784a');
+  o+=r(0,17,18,1,'#4e341f');
   o+=r(0,0,1,18,'#5c3d22')+r(17,0,1,18,'#5c3d22');
-  for(yy=4;yy<16;yy+=4){ o+=r(1,yy,16,1,'#704a28'); o+=r(1,yy+1,16,1,'#9a7044'); }
+  for(yy=4;yy<16;yy+=4){
+    for(xx=2;xx<16;xx+=6){ o+=r(xx,yy,3,1,'#66401f'); o+=r(xx+1,yy+1,2,1,'#9a7044'); }
+  }
   if(!p){
     o+=r(3,7,2,1,'#a9784a'); o+=r(11,12,2,1,'#a9784a'); o+=r(7,13,1,1,'#704a28');
     return '<svg viewBox="0 0 18 18" aria-hidden="true">'+o+'</svg>';
