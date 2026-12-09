@@ -773,6 +773,16 @@ body{background:#0f1a0c}
 }
 
 /* --- 좁은 폰 대응 --- */
+@media(min-width:760px){
+  .hud-center{position:absolute;left:50%;top:calc(7px + env(safe-area-inset-top));transform:translateX(-50%)}
+}
+@media(max-width:560px){
+  #dock{display:block;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  .dock-center{max-width:none}
+  #pad{position:absolute;left:8px;bottom:calc(100% + 6px);grid-template-columns:repeat(3,32px);grid-template-rows:repeat(2,32px)}
+  #actBtn{position:absolute;right:8px;bottom:calc(100% + 6px);height:56px;min-width:74px}
+  .toasts{bottom:calc(150px + env(safe-area-inset-bottom))}
+}
 @media(max-width:520px){
   #hud{padding:calc(6px + env(safe-area-inset-top)) 6px 8px;gap:5px}
   .hud-pill.nick{display:none}
