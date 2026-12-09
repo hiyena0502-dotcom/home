@@ -3493,6 +3493,32 @@ MATERIALS.fiber={name:'섬유',sell:8,art:'fiber'};
 MATERIALS.herb={name:'야생 허브',sell:14,art:'herb'};
 MATERIALS.wood.name='목재'; MATERIALS.stone.name='돌';
 
+/* 밭 칸을 밝고 또렷하게 (기존 plotSVG 대체) */
+function plotSVG(p){
+  var o='', yy;
+  o+=r(0,0,18,18,'#8d6138');
+  o+=r(0,0,18,2,'#a9784a');
+  o+=r(0,16,18,2,'#5c3d22');
+  o+=r(0,0,1,18,'#5c3d22')+r(17,0,1,18,'#5c3d22');
+  for(yy=4;yy<16;yy+=4){ o+=r(1,yy,16,1,'#704a28'); o+=r(1,yy+1,16,1,'#9a7044'); }
+  if(!p){
+    o+=r(3,7,2,1,'#a9784a'); o+=r(11,12,2,1,'#a9784a'); o+=r(7,13,1,1,'#704a28');
+    return '<svg viewBox="0 0 18 18" aria-hidden="true">'+o+'</svg>';
+  }
+  var c=CROPS[p.c], st=p.s;
+  if(st<=1){
+    o+=r(7,13,1,1,'#3b2a1a'); o+=r(9,14,1,1,'#3b2a1a'); o+=r(11,13,1,1,'#3b2a1a'); o+=r(6,15,6,1,'#5c3d22');
+  } else if(st===2){
+    o+=r(8,10,1,5,'#4f8f3d'); o+=r(9,11,2,1,'#6aa84f'); o+=r(6,12,2,1,'#6aa84f'); o+=r(10,9,1,1,'#9bd06a');
+  } else if(st===3){
+    o+=r(8,7,2,8,'#4f8f3d')+r(5,9,3,2,'#6aa84f')+r(10,10,3,2,'#6aa84f')+r(7,5,4,3,'#8fd06a')+r(8,4,2,2,'#f3a6b8');
+  } else {
+    o+=r(8,6,2,7,'#4f8f3d')+r(4,8,4,2,'#6aa84f')+r(10,9,4,2,'#6aa84f')+cropFruit(p.c,4,6);
+    o+=r(2,2,1,1,'#ffffff')+r(15,4,1,1,'#ffffff')+r(14,14,1,1,'#ffffff');
+  }
+  return '<svg viewBox="0 0 18 18" aria-hidden="true">'+o+'</svg>';
+}
+
 /* ---- 13.2 픽셀 아트: 도구 · 자재 · 캐릭터 ---- */
 ART.axe=["................","................",".....oooooo.....","....okkkkkko....","...okkkWWkkko...","...okkkkkkkko...","....ookkkkoo....","......oBTo......","......oBTo......",".....oBBTo......",".....oBBTo......","......oBBo......","......oBo.......","......oo........","................","................"];
 ART.pick=["................","....oooooooo....","...okkkkkkkko...","..okWkkkkkkWko..","..okkoooooooko..","...oo.oBTo.oo...","......oBTo......","......oBTo......","......oBTo......","......oBTo......","......oBTo......","......oBBo......","......oooo......","................","................","................"];
@@ -3622,8 +3648,8 @@ function villageArt(){
   for(y=52;y<76;y+=5){ s+=r(48,y,4,2,'#eeddb8'); }
 
   /* 울타리 + 텃밭 */
-  s+=r(10,76,46,48,'#6f4a2c');
-  for(y=78;y<122;y+=5){ s+=r(12,y,42,1,'#7d5533'); s+=r(13,y+1,40,1,'#5f3f22'); }
+  s+=r(10,76,46,48,'#8a6238');
+  for(y=78;y<122;y+=5){ s+=r(12,y,42,1,'#9a7044'); s+=r(13,y+1,40,1,'#77502c'); }
   s+=r(8,74,50,3,'#b98551'); s+=r(8,74,50,1,'#d9a86a');
   for(x=8;x<=58;x+=8){ s+=r(x,71,3,8,'#8a5a30'); s+=r(x,71,1,8,'#a9784a'); }
   s+=r(8,120,50,3,'#b98551'); s+=r(8,120,50,1,'#d9a86a');
@@ -4149,7 +4175,8 @@ function refreshActor(){
 function positionActor(){
   if(!state.world||SCENE!=='village') return;
   var g=$('game'), vw=g.clientWidth, vh=g.clientHeight;
-  var sc=clampNum(Math.max(vw/330,vh/235),2.3,7);
+  var portrait=vh>vw*1.15;
+  var sc=clampNum(portrait?Math.max(vw/215,vh/300):Math.max(vw/250,vh/178),2.4,8);
   VIS.w=vw; VIS.h=vh; VIS.sc=sc;
   var ww=384*sc, wh=256*sc, sw=$('sceneWorld');
   sw.style.width=ww+'px'; sw.style.height=wh+'px';
