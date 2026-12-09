@@ -299,7 +299,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
 /* ---------- tabs ---------- */
 .tabs{
   position:sticky; bottom:0; z-index:70;
-  display:grid; grid-template-columns:repeat(6,1fr); gap:4px; min-width:0;
+  display:grid; grid-template-columns:repeat(7,1fr); gap:4px; min-width:0;
   background:var(--parch3); border-top:3px solid var(--line);
   padding:5px 5px calc(5px + env(safe-area-inset-bottom));
   box-shadow:0 -3px 0 var(--shade);
@@ -390,6 +390,73 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
 button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 @media(max-width:360px){.tabs{gap:2px}.tab{padding-left:1px;padding-right:1px}.quest-card{flex-wrap:wrap}.quest-card .btn{margin-left:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* 큰 지도는 화면 안에서 카메라를 따라 움직인다. */
+.scene{touch-action:pan-y;isolation:isolate}
+.scene-world{position:absolute;left:0;top:0;width:200%;height:200%;transform-origin:0 0;will-change:transform}
+.scene-world>#sceneSvg{position:absolute;inset:0;width:100%;height:100%}
+.scene-world .vill{width:4.167%;height:6.25%}
+.scene-world .house-hit{left:15%;top:9%;width:13.5%;height:15.5%}
+.scene-world .shop-hit{left:3.5%;top:7.5%;width:9.5%;height:11.5%}
+.scene-world .board-hit{left:24%;top:24.5%;width:7%;height:7.5%}
+.scene-world .pond-hit{left:30.2%;top:29.25%;width:18%;height:18%}
+.world-facility{position:absolute;z-index:2;border:2px solid transparent;background:transparent}
+.world-facility span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;background:var(--parch);border:1px solid var(--line);font-size:10px;padding:1px 4px}
+.world-facility:hover,.world-facility:focus-visible{border-color:#ffe58a;outline:2px solid var(--line)}
+#nodeLayer{position:absolute;inset:0;z-index:4}
+.gather-node{position:absolute;width:4.167%;height:6.25%;background:transparent;border:0;filter:drop-shadow(0 1px 0 rgba(20,30,20,.25))}
+.gather-node:not(:disabled):hover,.gather-node:focus-visible{outline:2px solid #ffe58a;outline-offset:1px}
+.gather-node.depleted{opacity:.18;filter:grayscale(1);pointer-events:none}
+.player{position:absolute;width:4.167%;height:7.8125%;z-index:6;pointer-events:none;filter:drop-shadow(0 2px 0 rgba(40,50,30,.25))}
+.player.walking svg{animation:playerStep .28s steps(2,end) infinite}
+.player.walking .player-feet{animation:feetStep .28s steps(2,end) infinite}
+@keyframes playerStep{0%,100%{transform:translateY(0)}50%{transform:translateY(-1px)}}
+@keyframes feetStep{50%{transform:translateX(1px)}}
+.pet-follower{position:absolute;width:3.65%;height:5.47%;z-index:5;pointer-events:none;transition:left .35s linear,top .35s linear;filter:drop-shadow(0 1px 0 rgba(20,30,20,.25))}
+.pet-happy{animation:petHop .45s steps(3) 2}
+@keyframes petHop{50%{transform:translateY(-6px)}}
+.tree-canopy{animation:treeSway 4.8s ease-in-out infinite}
+@keyframes treeSway{0%,100%{transform:rotate(-.4deg)}50%{transform:rotate(.6deg)}}
+.water-ripple{animation:waterWave 3.8s steps(4) infinite}
+@keyframes waterWave{0%,100%{transform:translateX(0);opacity:.7}50%{transform:translateX(2px);opacity:1}}
+.vill .spr svg{animation:residentIdle 2.8s steps(2) infinite}
+@keyframes residentIdle{50%{transform:translateY(-.4px)}}
+.world-caption{position:absolute;z-index:12;top:5px;left:5px;right:5px;display:flex;justify-content:space-between;gap:5px;pointer-events:none}
+.world-caption span,.world-caption button{font-size:10px;line-height:1.3;padding:3px 5px;background:var(--parch);border:2px solid var(--line);box-shadow:0 2px 0 var(--shade)}
+.world-caption button{pointer-events:auto}
+.mini-map{position:absolute;left:6px;bottom:6px;width:72px;height:48px;border:2px solid #6b4423;background:#9fbd75;z-index:12;overflow:hidden;box-shadow:0 2px 0 rgba(30,40,20,.25)}
+.mini-map span{position:absolute;width:50%;height:50%}
+.mini-forest{left:50%;top:0;background:#5b8050}.mini-beach{left:0;top:50%;background:#dfc990}.mini-mine{left:50%;top:50%;background:#90958a}
+.mini-map #mapDot{position:absolute;width:5px;height:5px;background:#fff0a2;border:1px solid #a9603d;transform:translate(-50%,-50%)}
+.move-pad{position:absolute;right:7px;bottom:7px;display:grid;grid-template-columns:repeat(3,26px);grid-template-rows:repeat(2,26px);gap:2px;z-index:12;opacity:.9}
+.move-pad button{background:var(--parch);border:2px solid var(--line);font-size:15px;line-height:1;touch-action:none;user-select:none}
+.move-pad button:active{background:var(--gold2)}
+.move-pad [data-move=up]{grid-column:2}.move-pad [data-move=left]{grid-column:1;grid-row:2}.move-pad [data-move=down]{grid-column:2;grid-row:2}.move-pad [data-move=right]{grid-column:3;grid-row:2}
+.scene.sky-night::before{content:"";position:absolute;inset:0;background:rgba(22,33,67,.32);z-index:8;pointer-events:none;box-shadow:inset 0 0 55px rgba(13,26,55,.35)}
+.scene.rainy::after{content:"";position:absolute;inset:0;z-index:9;pointer-events:none;opacity:.3;background-image:repeating-linear-gradient(110deg,transparent 0 22px,#a6d8e8 23px 24px,transparent 25px 42px);background-size:55px 50px;animation:rainFall .7s linear infinite}
+@keyframes rainFall{to{background-position:-20px 50px}}
+.scene.night::after{z-index:20;background:#0f1b33;background-image:none;opacity:0;animation:nightFade 1.15s ease-in-out}
+.overview{aspect-ratio:3/2;max-height:280px;border:3px solid var(--line);image-rendering:pixelated;overflow:hidden}
+.scene-bar{flex-wrap:wrap}.scene-bar .btn{min-width:60px}
+.life-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.life-menu .btn[aria-pressed=true],.btn[aria-pressed=true]{background:var(--gold2);color:#553e24;border-color:#9b6c34}
+.region-card{text-align:left;min-width:0}.region-card b,.region-card small,.region-card span{display:block}.region-card b{font-size:13px}.region-card small{font-size:10px;color:var(--ink2);margin:5px 0}.region-card span{font-size:10px;color:var(--ink3)}
+.pet-card{display:flex;align-items:center;flex-direction:column;gap:6px}.pet-card svg{width:45px;height:45px}.pet-card b{font-size:12px}.pet-card small{font-size:10px;color:var(--ink2)}
+.pet-preview{width:72px;height:72px;margin:10px auto}.avatar-preview{width:64px;height:80px;margin:12px auto}
+.letter{margin:8px 0;font-size:12px}.letter small{display:block;color:var(--ink2);font-size:10px}.letter p{line-height:1.8}
+.setting-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.setting-grid label,.editor-form label{display:flex;flex-direction:column;gap:4px;font-size:12px}
+input:not([type=checkbox]),select,textarea{font:inherit;color:var(--ink);background:var(--parch);border:2px solid var(--line3);padding:5px;max-width:100%;min-width:0;border-radius:0}
+input[type=search]{display:block;width:100%;margin:5px 0 8px}
+.editor-form{display:flex;flex-direction:column;gap:9px}.editor-form [data-custom-section]{display:flex;flex-direction:column;gap:8px}
+.pixel-input{font:13px/1.25 monospace;letter-spacing:1px;resize:vertical;max-height:360px;min-height:250px;width:100%}
+.pixel-preview{width:72px;height:72px;margin:0 auto;background:var(--parch2);border:2px solid var(--line)}
+.form-error{font-size:12px;color:var(--red);margin:0;min-height:1.4em}
+.setting-check{display:flex;gap:7px;align-items:center;font-size:12px;margin-bottom:9px}
+.file-label{position:relative;overflow:hidden}.file-label input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.furn-turn{display:block;width:100%;height:100%;transform-origin:center}
+.wrap{flex-wrap:wrap;gap:7px}
+.motion-off *, .motion-off *::before,.motion-off *::after{animation:none!important;transition:none!important}
+@media(max-width:360px){.tab .em{font-size:15px}.tab em{font-size:10px}.world-caption span,.world-caption button{font-size:9px}.mini-map{width:60px;height:40px}.move-pad{grid-template-columns:repeat(3,24px);grid-template-rows:repeat(2,24px)}.life-menu{gap:4px}.life-menu .btn{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -421,7 +488,8 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <main class="main">
     <section class="scene-sec">
       <div class="scene" id="scene">
-        <svg id="sceneSvg" viewBox="0 0 192 128" aria-hidden="true"></svg>
+        <div class="scene-world" id="sceneWorld">
+        <svg id="sceneSvg" viewBox="0 0 384 256" aria-hidden="true"></svg>
         <div class="layer" id="plotLayer"></div>
         <div class="layer" id="villagerLayer"></div>
         <button class="scene-hit house-hit" data-act="visit" data-id="room" aria-label="오두막 · 내 방 열기"><span>내 방</span></button>
@@ -429,11 +497,22 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
         <button class="scene-hit board-hit" data-act="visit" data-id="board" aria-label="마을 의뢰 게시판 열기"><span>의뢰</span></button>
         <button class="pond-hit" id="pondHit" data-act="fish" aria-label="연못에서 낚시하기"><span class="pond-hint">🎣</span></button>
         <div class="layer" id="fwLayer"></div>
+        <div class="layer" id="nodeLayer"></div>
+        <div id="petFollower" class="pet-follower" hidden></div>
+        <div id="player" class="player" role="img" aria-label="나의 캐릭터"></div>
+        <button class="world-facility" data-act="life" data-id="craft" style="left:51.5%;top:36%;width:12%;height:12%" aria-label="공방과 부엌"><span>공방</span></button>
+        <button class="world-facility" data-act="life" data-id="shop" style="left:31%;top:53%;width:11%;height:12%" aria-label="내 가판대"><span>내 가게</span></button>
+        </div>
         <div id="snowLayer"></div>
+        <div class="world-caption"><span id="worldStatus">햇살 마을</span><button data-act="time" aria-label="낮과 밤 바꾸기">낮·밤</button></div>
+        <button class="mini-map" data-act="map" aria-label="전체 지도 열기"><span class="mini-forest"></span><span class="mini-beach"></span><span class="mini-mine"></span><i id="mapDot"></i></button>
+        <div class="move-pad" aria-label="이동 버튼"><button data-move="up" aria-label="위로 걷기">↑</button><button data-move="left" aria-label="왼쪽으로 걷기">←</button><button data-move="down" aria-label="아래로 걷기">↓</button><button data-move="right" aria-label="오른쪽으로 걷기">→</button></div>
       </div>
       <div class="scene-bar">
         <button class="btn btn-sm" data-act="waterall">💧 물 주기</button>
         <button class="btn btn-sm" data-act="fish">🎣 낚시하기</button>
+        <button class="btn btn-sm" data-act="map">전체 지도</button>
+        <button class="btn btn-sm" data-act="home">집으로</button>
       </div>
       <p class="hint" id="hintBar">빈 밭을 눌러 씨앗을 심어 보세요!</p>
     </section>
@@ -445,6 +524,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
       <div class="pane" id="pane-res"></div>
       <div class="pane" id="pane-codex"></div>
       <div class="pane" id="pane-board"></div>
+      <div class="pane" id="pane-life"></div>
     </section>
   </main>
 
@@ -454,6 +534,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
     <button class="tab" data-tab="gacha"><span class="em">🎁</span><em>가챠</em></button>
     <button class="tab" data-tab="res"><span class="em">🐾</span><em>주민</em></button>
     <button class="tab" data-tab="board"><span class="em">▤</span><em>의뢰</em></button>
+    <button class="tab" data-tab="life"><span class="em">✦</span><em>생활</em></button>
     <button class="tab" data-tab="codex"><span class="em">📖</span><em>도감</em></button>
   </nav>
 </div>
@@ -1223,8 +1304,8 @@ function addXp(n){
 function r(x,y,w,h,f,cls){
   return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+f+'"'+(cls?' class="'+cls+'"':'')+'/>';
 }
-function pctX(v){ return (v/192*100)+'%'; }
-function pctY(v){ return (v/128*100)+'%'; }
+function pctX(v){ return (v/384*100)+'%'; }
+function pctY(v){ return (v/256*100)+'%'; }
 function blob(x,y,w,h,rad,fill){
   return r(x,y+rad,w,h-rad*2,fill)+r(x+rad,y,w-rad*2,rad,fill)+r(x+rad,y+h-rad,w-rad*2,rad,fill);
 }
@@ -1292,9 +1373,11 @@ function buildScene(){
   s+=blob(116,76,72,44,12,'#2f74a8');
   s+=blob(119,79,66,38,10,'#4f9ed0');
   s+=blob(122,82,60,32,8,'#5aa8d8');
+  s+='<g class="water-ripple">';
   for(i=0;i<7;i++){ s+=r(126+i*8,84+((i*7)%10),7,1,'#8fd0ea'); }
   for(i=0;i<5;i++){ s+=r(130+i*9,96+((i*5)%8),6,1,'#8fd0ea'); }
   s+=r(130,80,46,1,'#8fd0ea');
+  s+='</g>';
   /* 수련잎 */
   s+=r(126,92,6,4,'#4f8f3d'); s+=r(128,92,2,1,'#5aa8d8');
   s+=r(144,104,7,4,'#4f8f3d'); s+=r(147,104,2,1,'#5aa8d8');
@@ -1462,7 +1545,7 @@ function plotSVG(p){
 }
 
 function cropFruit(id,x,y){
-  if(['tomato','corn','blueberry','lavender'].indexOf(id)>=0){
+  if(['tomato','corn','blueberry','lavender'].indexOf(id)>=0||id.indexOf('u_')===0){
     return '<g transform="translate('+(x-3)+','+(y-5)+')">'+pix(ART[id]).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')+'</g>';
   }
   var o='';
@@ -1641,8 +1724,8 @@ function setTab(t){
 }
 
 /* ============ 6. 밭 · 낚시 ============ */
-function fxPct(x){ return x/192*100; }
-function fyPct(y){ return y/128*100; }
+function fxPct(x){ return x/384*100; }
+function fyPct(y){ return y/256*100; }
 
 function seedSheet(i){
   var h='<button class="close" data-act="close" aria-label="닫기">✕</button>';
@@ -1738,6 +1821,7 @@ function harvest(i){
 
 function nextDay(){
   if(busy) return;
+  clearMovement(); clearTimeout(fishing.t1); clearTimeout(fishing.t2); fishing.st='idle'; removeBobber();
   busy=true;
   $('scene').classList.add('night');
   setTimeout(function(){
@@ -1755,6 +1839,7 @@ function nextDay(){
       if(p&&p.s<4){ p.s=Math.min(4,p.s+1); p.w=false; grew++; S.set(KEY.plot(i),JSON.stringify(p)); }
     }
     state.stat={day:dayKey(),g:0}; saveStat();
+    worldNewDay();
     renderHUD();
     renderScene();
     buildSnow();
@@ -1786,7 +1871,7 @@ function startFish(){
   var b=document.createElement('div');
   b.id='bobber';
   b.style.cssText='position:absolute;left:'+fxPct(152)+'%;top:'+fyPct(94)+'%;width:1.6%;height:2.6%;background:#d9534f;border:2px solid #fbf6ea;z-index:32;pointer-events:none';
-  $('scene').appendChild(b);
+  $('sceneWorld').appendChild(b);
   var wait=rnd(900,1700);
   fishing.t1=setTimeout(function(){
     if(fishing.st!=='cast') return;
@@ -2345,13 +2430,322 @@ tabsBox.addEventListener('click',function(ev){
   }
 });
 
-/* ============ 11. 시작 ============ */
+
+ART.wood=["................","................","................","............bb..","...........Bbb..","...........BB...","..BBB......BB...","..BTTttttttBB...","..BTTbbbbbbbb...","..BTTbbbbbbbb...","..BTToooooooo...","..BBB...........","................","................","................","................"];
+ART.rock=["................","................","................","................","................","....ooooooo.....","..okWWWWWWkkko..","..okWWWWWWkkko..","..okkkkkkkkkko..","..okkkkkkkkkko..","..okkkkkkkkkko..","..oKKKKKKKKKko..","..oooooooooooo..","................","................","................"];
+ART.ore=["................","................","................","................","................","....ooooooo.....","..oWWWkkkkkkko..","..okmmmkkkkkko..","..okmmmkkkkkko..","..okkkkkkYYYko..","..okkyykkYYYko..","..okkyykkkkkko..","..oooooooooooo..","................","................","................"];
+ART.seashell=["................","................","................","................","......oooo......","....oooooooo....","....wwwwPwww....","..oppPppPppPpo..","..oppPppPppPpo..","..oppPppPppPpo..","..oppPppPppppo..","..ooooooPooooo..",".....WWWWWW.....","................","................","................"];
+ART.honey=["................","................","................","...BBBBBBBBBB...","...BBBBBBBBBB...","....YYYYYYYY....","....YyyYYYYY....","....YyyYYYYY....","....wwyyyyww....","....wwyBByww....","....wwyyyyww....","....YYYYYYYY....","....oyyyyyyo....","....oooooooo....","................","................"];
+ART.jam=["................","................","................","...rrrrrrrrrr...","...rrrrrrrrrr...","....RrrRRRRR....","....RrrRRRRR....","....RrrRRRRR....","....wwrggrww....","....wwrrrrww....","....wwrrrrww....","....RRRRRRRR....","....RPPPPPPR....","....oooooooo....","................","................"];
+ART.soup=["................","................",".....c..........",".....c....w.....",".....c....w.....","................","................","..omrrmmLLmmmo..","..oooooooooooo..","...oWWWWWWWWo...","...oWWWWWWWWo...","...oWWWWWWWWo...","...oooooooooo...",".....BBBBBB.....","................","................"];
+ART.dog=["................","................","................","....oooooooo....","..BBooooooooBB..","..BBbbbbbbbbBB..","..BBbebbbbebBB..","..BBbbbbbbbbBB..","..BBbbteetbbBB..","..BBbbttttbbBB..","....bbbbbbbb....",".....rrrrrr.....",".....bbbbbb.....","....BBBbbBBB....","....BBB..BBB....","................"];
+ART.bird=["................","................","................","......ooooo.....","....occcccco....","....occcceco....","....occccccyyy..","....occccccyyy..","....oCCCccco....","...CCCCCccco....","...CCCCCccco....","...CCcccccco....","......Y...Y.....","......Y...Y.....","................","................"];
+
+/* ============ 11. 넓어진 마을 생활 ============ */
+var WORLD_W=384,WORLD_H=256,lifeMode='adventure',roomTool='place',movePath=[],moveKeys={},pendingGather=null,lastFrame=0,lastPositionSave=0,worldRaw=null,restoring=false;
+var MATERIALS={wood:{name:'나뭇가지',sell:5,art:'wood'},stone:{name:'돌',sell:6,art:'rock'},ore:{name:'구리 광석',sell:15,art:'ore'},seashell:{name:'바다 조개',sell:12,art:'seashell'},honey:{name:'꿀',sell:18,art:'honey'},jam:{name:'딸기잼',sell:100,art:'jam'},tea:{name:'라벤더 차',sell:150,art:'teapot'},soup:{name:'채소 수프',sell:110,art:'soup'}};
+var REGIONS={village:{name:'햇살 마을',x:84,y:76,desc:'집과 텃밭, 주민들이 있는 곳'},forest:{name:'바람 숲',x:258,y:62,desc:'나뭇가지와 꿀을 찾는 산책길'},beach:{name:'조개 해변',x:88,y:172,desc:'조개를 줍고 파도를 구경해요'},mine:{name:'반짝 광산',x:290,y:182,desc:'돌과 구리 광석을 모아 제작해요'}};
+var NODES=[
+ {id:'w1',region:'forest',x:220,y:42,item:'wood'},{id:'w2',region:'forest',x:280,y:78,item:'wood'},{id:'w3',region:'forest',x:332,y:50,item:'wood'},{id:'h1',region:'forest',x:320,y:98,item:'honey'},
+ {id:'s1',region:'beach',x:34,y:174,item:'seashell'},{id:'s2',region:'beach',x:64,y:204,item:'seashell'},{id:'s3',region:'beach',x:144,y:184,item:'seashell'},{id:'s4',region:'beach',x:116,y:202,item:'seashell'},
+ {id:'r1',region:'mine',x:238,y:158,item:'stone'},{id:'r2',region:'mine',x:276,y:212,item:'stone'},{id:'r3',region:'mine',x:340,y:198,item:'stone'},
+ {id:'o1',region:'mine',x:330,y:150,item:'ore'},{id:'o2',region:'mine',x:360,y:220,item:'ore'}
+];
+var RECIPES=[
+ {id:'jam',name:'딸기잼',inputs:{'crop:strawberry':2},out:'mat:jam',qty:1},
+ {id:'tea',name:'라벤더 차',inputs:{'crop:lavender':1,'mat:honey':1},out:'mat:tea',qty:1},
+ {id:'soup',name:'채소 수프',inputs:{'crop:tomato':1,'crop:corn':1},out:'mat:soup',qty:1},
+ {id:'pot',name:'화분 만들기',inputs:{'mat:wood':3,'mat:stone':2},out:'furn:flowerpot',qty:1},
+ {id:'chair',name:'나무 의자',inputs:{'mat:wood':5},out:'furn:chair',qty:1},
+ {id:'tank',name:'작은 수족관',inputs:{'mat:stone':4,'mat:seashell':3},out:'furn:aquarium',qty:1},
+ {id:'desk',name:'나무 책상',inputs:{'mat:wood':8,'mat:ore':2},out:'furn:desk',qty:1}
+];
+var SKILLS={farm:{name:'농사의 손길',desc:'수확 한 번에 추가 3 G',unit:3},fish:{name:'낚시의 감각',desc:'낚시 성공마다 추가 2 G',unit:2},social:{name:'다정한 인사',desc:'대화 한 번에 추가 2 EXP',unit:2}};
+var PETS={cat:{name:'고양이',art:'cat'},dog:{name:'강아지',art:'dog'},bird:{name:'작은 새',art:'bird'}};
+function esc(value){return String(value).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function finiteInt(n,min,max,d){return Number.isInteger(n)&&n>=min&&n<=max?n:d;}
+function freshWorld(){return {v:1,player:{x:84,y:76,hair:'brown',shirt:'green',hat:false},items:{},pet:null,skills:{farm:0,fish:0,social:0},stats:{harvest:0,fish:0,explore:0,crafted:0,sales:0,earned:0},visits:['village'],gather:{day:-1,used:[]},stock:[],mails:{},events:{},room:{rot:{},wall:'warm',floor:'wood'},motion:true,time:'day'};}
+function normalizeWorld(raw){
+ var d=freshWorld();if(!raw||typeof raw!=='object'||Array.isArray(raw))return d;
+ var p=raw.player||{};d.player.x=typeof p.x==='number'&&isFinite(p.x)?Math.max(8,Math.min(376,p.x)):84;d.player.y=typeof p.y==='number'&&isFinite(p.y)?Math.max(16,Math.min(246,p.y)):76;
+ if(['brown','black','gold'].indexOf(p.hair)>=0)d.player.hair=p.hair;if(['green','blue','rose'].indexOf(p.shirt)>=0)d.player.shirt=p.shirt;d.player.hat=p.hat===true;
+ Object.keys(MATERIALS).forEach(function(id){d.items[id]=finiteInt((raw.items||{})[id],0,99999,0);});
+ Object.keys(SKILLS).forEach(function(id){d.skills[id]=finiteInt((raw.skills||{})[id],0,3,0);});
+ Object.keys(d.stats).forEach(function(id){d.stats[id]=finiteInt((raw.stats||{})[id],0,1000000000,0);});
+ d.visits=Object.keys(REGIONS).filter(function(id){return id==='village'||Array.isArray(raw.visits)&&raw.visits.indexOf(id)>=0;});
+ var g=raw.gather||{};d.gather={day:finiteInt(g.day,-1,100000000,-1),used:Array.isArray(g.used)?NODES.map(function(n){return n.id;}).filter(function(id){return g.used.indexOf(id)>=0;}):[]};
+ if(raw.pet&&PETS[raw.pet.id])d.pet={id:raw.pet.id,bond:finiteInt(raw.pet.bond,0,100,0),feed:finiteInt(raw.pet.feed,-1,100000000,-1),pat:finiteInt(raw.pet.pat,-1,100000000,-1)};
+ d.stock=Array.isArray(raw.stock)?raw.stock.filter(function(q){return q&&itemDef(q.item)&&Number.isInteger(q.qty)&&q.qty>0&&q.qty<=99&&Number.isInteger(q.day);}).slice(0,3).map(function(q){return {item:q.item,qty:q.qty,day:q.day};}):[];
+ ['mails','events'].forEach(function(k){var o=raw[k];if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).filter(function(id){return /^[a-z0-9_-]{1,60}$/.test(id)&&o[id]===true;}).slice(0,500).forEach(function(id){d[k][id]=true;});});
+ var room=raw.room||{};for(var i=0;i<12;i++)d.room.rot[i]=finiteInt((room.rot||{})[i],0,3,0);
+ if(['warm','rose','sage'].indexOf(room.wall)>=0)d.room.wall=room.wall;if(['wood','dark','light'].indexOf(room.floor)>=0)d.room.floor=room.floor;
+ d.motion=raw.motion!==false;d.time=raw.time==='night'?'night':'day';return d;
+}
+function loadWorld(){worldRaw=S.get('dv.world');try{state.world=normalizeWorld(JSON.parse(worldRaw));}catch(e){state.world=freshWorld();}if(!walkable(state.world.player.x,state.world.player.y)){state.world.player.x=84;state.world.player.y=76;}}
+function saveWorld(){S.set('dv.world',JSON.stringify(state.world));worldRaw=S.get('dv.world');applyMotion();}
+function applyMotion(){document.documentElement.classList.toggle('motion-off',state.world&&state.world.motion===false);}
+function worldCounter(key,n){state.world.stats[key]=Math.min(1000000000,(state.world.stats[key]||0)+n);saveWorld();}
+function itemDef(key){var a=String(key).split(':'),d=a[0]==='crop'?CROPS[a[1]]:(a[0]==='furn'?FURN[a[1]]:(a[0]==='mat'?MATERIALS[a[1]]:null));return d||null;}
+function itemCount(key){var a=key.split(':');return (a[0]==='crop'?state.bag[a[1]]:(a[0]==='furn'?state.inv[a[1]]:state.world.items[a[1]]))||0;}
+function itemArt(key){var a=key.split(':'),d=itemDef(key);return d?pix(ART[d.art||a[1]]||ART.rock):'';}
+function itemSell(key){var d=itemDef(key);return d?(d.sell||Math.floor(d.price*.4)):0;}
+function changeItem(key,n){
+ var a=key.split(':'),count=itemCount(key)+n;if(!itemDef(key)||count<0||count>99999)return false;
+ if(a[0]==='crop'){state.bag[a[1]]=count;S.set(KEY.bag(a[1]),count);}
+ else if(a[0]==='furn'){state.inv[a[1]]=count;S.set(KEY.inv(a[1]),count);if(n>0){state.cx.furn[a[1]]=1;S.set(KEY.cx('furn',a[1]),'1');}}
+ else state.world.items[a[1]]=count;return true;
+}
+var oldLoadAll=loadAll;loadAll=function(){oldLoadAll();loadWorld();};
+function regionAt(x,y){return y<128?(x<192?'village':'forest'):(x<192?'beach':'mine');}
+function weather(){var roll=(absDay()*7+state.season*3)%10;return state.season===3?(roll<3?'눈':'맑음'):(roll<3?'비':(roll<5?'흐림':'맑음'));}
+function dailyEvent(){return state.day===7?'장터 날':(state.day===21?'이웃의 날':(state.day===14?'수확 축제':'평온한 하루'));}
+function motionTree(x,y,tint){var col=tint||'#42733e';return r(x+8,y+21,4,11,'#6b4423')+'<g class="tree-canopy" style="transform-origin:'+(x+10)+'px '+(y+24)+'px">'+r(x+2,y+9,16,15,'#2f542f')+r(x+4,y+5,12,15,col)+r(x+7,y+1,6,8,'#5c8b49')+r(x+5,y+8,3,2,'#89ad65')+r(x+12,y+15,3,2,'#709b57')+'</g>';}
+function expandedScene(){
+ var s='',x,y,i,t=SEASON_TINT[state.season];
+ s+=r(0,0,384,256,t.g1);s+=r(192,0,192,128,'#73955b');s+=r(0,128,192,128,'#dec995');s+=r(192,128,192,128,'#9a998b');
+ for(i=0;i<130;i++){x=192+(i*47%185);y=8+(i*31%118);s+=r(x,y,2,1,i%2?'#8bad67':'#587944');}
+ s+=r(0,230,192,26,'#418dba')+'<g class="water-ripple">';for(i=0;i<18;i++)s+=r((i*29)%184,234+(i*7)%19,8,1,'#9bdbe5');s+='</g>';
+ s+=r(0,227,192,3,'#f3e8bb');s+=r(192,128,192,4,'#696c63');
+ for(i=0;i<12;i++){x=207+(i*37%166);y=146+(i*17%93);s+=r(x,y,7,5,'#777d78')+r(x+1,y,5,1,'#bfc3b7');}
+ s+=r(82,118,12,64,'#d2bc91')+r(82,170,211,12,'#cbb38c')+r(174,58,85,12,'#d2bc91')+r(252,60,12,119,'#d2bc91');
+ for(y=126;y<178;y+=8)s+=r(84,y,2,1,'#f1dfb8');for(x=188;x<294;x+=10)s+=r(x,174,3,1,'#ead7b1');
+ for(i=0;i<14;i++){x=200+(i*43%160);y=4+(i*23%91);if(Math.abs(x-258)>22||y<22)s+=motionTree(x,y);}
+ for(i=0;i<7;i++)s+=motionTree(12+i*24,132,i%2?'#5b8c57':'#4c7944');
+ /* 공방: 벽돌과 외부 작업대 */
+ s+=r(200,98,37,18,'#d9b58c')+r(198,93,41,6,'#9c5e3e')+r(210,102,9,14,'#6b4423')+r(223,102,9,7,'#bfe6f2')+r(204,119,26,3,'#8a5a30');
+ /* 작은 가판대 */
+ s+=r(127,145,28,18,'#bb8b56')+r(123,140,36,6,'#f0dcac');for(i=0;i<6;i++)s+=r(123+i*6,140,3,6,'#b97762');
+ /* 광산 입구 */
+ s+=r(286,132,48,36,'#6d716c')+r(290,128,40,8,'#8a9186')+r(296,139,28,29,'#303e3f')+r(298,145,24,23,'#203032')+r(303,155,3,16,'#796449')+r(314,155,3,16,'#796449');
+ s+=r(295,138,30,3,'#a47b4f')+r(295,141,3,27,'#997349')+r(322,141,3,27,'#997349');
+ s+=r(297,146,2,6,'#f7cf3a')+r(324,146,2,6,'#f7cf3a');
+ /* 해변의 나무 선착장 */
+ s+=r(94,211,16,42,'#b88e5d');for(y=212;y<254;y+=4)s+=r(94,y,16,1,'#866342');s+=r(92,210,3,44,'#6b4423')+r(109,210,3,44,'#6b4423');
+ for(i=0;i<12;i++)s+=r(8+i*14,191+(i*13)%32,1,1,'#f7ecd0');
+ return s;
+}
+var oldBuildScene=buildScene;buildScene=function(){return expandedScene()+oldBuildScene();};
+function avatarArt(){
+ var p=state.world.player,hair={brown:'#785036',black:'#34333c',gold:'#d5a84b'}[p.hair],shirt={green:'#6c9559',blue:'#5794b5',rose:'#c87985'}[p.shirt];
+ return '<svg viewBox="0 0 16 20" aria-hidden="true">'+r(3,3,10,8,'#4d352b')+r(4,5,8,6,'#f1c9a2')+r(3,3,10,3,hair)+r(4,2,8,2,hair)+r(5,7,1,1,'#302b32')+r(10,7,1,1,'#302b32')+r(6,10,4,1,'#d89a83')+r(4,11,8,6,shirt)+r(2,12,2,4,'#f1c9a2')+r(12,12,2,4,'#f1c9a2')+'<g class="player-feet">'+r(4,17,3,3,'#4b463e')+r(9,17,3,3,'#4b463e')+'</g>'+(p.hat?r(1,3,14,2,'#dec17c')+r(4,0,8,3,'#e8d29b')+r(4,2,8,1,'#9b694e'):'')+'</svg>';
+}
+function refreshActor(){
+ var el=$('player');if(!el||!state.world)return;
+ el.innerHTML=avatarArt();renderPet();positionActor();
+}
+function positionActor(){
+ var p=state.world.player,el=$('player');el.style.left=pctX(p.x-8);el.style.top=pctY(p.y-20);
+ var camX=Math.max(0,Math.min(192,p.x-96)),camY=Math.max(0,Math.min(128,p.y-64));
+ $('sceneWorld').style.transform='translate('+(-camX/384*100)+'%,'+(-camY/256*100)+'%)';
+ $('mapDot').style.left=(p.x/384*100)+'%';$('mapDot').style.top=(p.y/256*100)+'%';
+ var region=regionAt(p.x,p.y);$('worldStatus').textContent=REGIONS[region].name+' · '+weather()+' · '+(state.world.time==='night'?'밤':'낮');
+ $('scene').classList.toggle('sky-night',state.world.time==='night');$('scene').classList.toggle('rainy',weather()==='비');
+ var pet=$('petFollower');if(pet){pet.style.left=pctX(p.x-23);pet.style.top=pctY(p.y-14);}
+ if(state.world.visits.indexOf(region)<0){state.world.visits.push(region);saveWorld();if(curTab==='life'&&lifeMode==='adventure')renderPanel();toast(REGIONS[region].name+' 발견!');}
+}
+function renderPet(){var el=$('petFollower'),p=state.world.pet;if(!el)return;el.innerHTML=p?pix(ART[PETS[p.id].art]):'';el.hidden=!p;}
+function renderNodes(){
+ var w=state.world;if(w.gather.day!==absDay())w.gather={day:absDay(),used:[]};
+ $('nodeLayer').innerHTML=NODES.map(function(n){var used=w.gather.used.indexOf(n.id)>=0;return '<button class="gather-node'+(used?' depleted':'')+'" style="left:'+pctX(n.x)+';top:'+pctY(n.y)+'" data-act="gather" data-id="'+n.id+'" aria-label="'+MATERIALS[n.item].name+(used?' · 오늘 채집 완료':' 채집')+'"'+(used?' disabled':'')+'>'+pix(ART[MATERIALS[n.item].art])+'</button>';}).join('');
+}
+var oldRenderScene=renderScene;renderScene=function(){oldRenderScene();renderNodes();refreshActor();applyMotion();};
+function walkable(x,y){
+ if(x<8||x>376||y<18||y>246)return false;
+ if(x>=112&&x<=189&&y>=79&&y<=120)return false;
+ if(x>=58&&x<=111&&y>=26&&y<=62)return false;
+ if(x>=14&&x<=50&&y>=24&&y<=47)return false;
+ if(x>=9&&x<=56&&y>=78&&y<=121)return false;
+ if(x>=198&&x<=239&&y>=93&&y<=117)return false;
+ if(x>=284&&x<=336&&y>=128&&y<=169)return false;
+ if(x>=122&&x<=160&&y>=140&&y<=165)return false;
+ if(x<192&&y>227&&(x<93||x>112))return false;
+ return true;
+}
+function pathTo(tx,ty){
+ var step=4,cols=96,startX=Math.round(state.world.player.x/step),startY=Math.round(state.world.player.y/step),endX=Math.round(tx/step),endY=Math.round(ty/step);
+ if(!walkable(endX*step,endY*step))return [];
+ var start=startY*cols+startX,end=endY*cols+endX,queue=[start],parents={};parents[start]=-1;var qi=0;
+ while(qi<queue.length&&queue.length<6500){var cur=queue[qi++];if(cur===end)break;var x=cur%cols,y=Math.floor(cur/cols);[[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var nx=x+d[0],ny=y+d[1],key=ny*cols+nx;if(nx<0||nx>=96||ny<0||ny>=64||parents[key]!==undefined||!walkable(nx*step,ny*step))return;parents[key]=cur;queue.push(key);});}
+ if(parents[end]===undefined)return [];var points=[],at=end;while(at!==start){points.unshift({x:(at%cols)*step,y:Math.floor(at/cols)*step});at=parents[at];}return points;
+}
+function walkTo(x,y){movePath=pathTo(x,y);if(!movePath.length)toast('길이 있는 바닥을 눌러 주세요.');}
+function goRegion(id){if(!REGIONS[id])return;closeModal();lifeMode='adventure';setTab('life');pendingGather=null;walkTo(REGIONS[id].x,REGIONS[id].y);}
+function returnHome(){movePath=[];pendingGather=null;state.world.player.x=84;state.world.player.y=76;saveWorld();refreshActor();}
+function movementFrame(now){
+ var dt=Math.min(.05,(now-lastFrame)/1000||0);lastFrame=now;
+ if(state.world&&!busy&&$('modal').hidden&&!document.hidden){
+  if(S.get('dv.world')!==worldRaw){var editing=!!$('customForm');clearMovement();loadAll();renderHUD();renderScene();if(!editing)renderPanel();}
+  var p=state.world.player,dx=(moveKeys.right?1:0)-(moveKeys.left?1:0),dy=(moveKeys.down?1:0)-(moveKeys.up?1:0),moving=false;
+  if(dx||dy){movePath=[];pendingGather=null;var n=Math.hypot(dx,dy);dx=dx/n*46*dt;dy=dy/n*46*dt;if(walkable(p.x+dx,p.y))p.x+=dx;if(walkable(p.x,p.y+dy))p.y+=dy;moving=true;}
+  else if(movePath.length){var target=movePath[0],dist=Math.hypot(target.x-p.x,target.y-p.y),step=46*dt;if(dist<=step){p.x=target.x;p.y=target.y;movePath.shift();}else{p.x+=(target.x-p.x)/dist*step;p.y+=(target.y-p.y)/dist*step;}moving=true;}
+  $('player').classList.toggle('walking',moving);if(moving){positionActor();if(now-lastPositionSave>800){saveWorld();lastPositionSave=now;}}
+  if(!movePath.length&&pendingGather){var id=pendingGather;pendingGather=null;gatherNode(id);}
+ }
+ requestAnimationFrame(movementFrame);
+}
+function gatherNode(id){
+ var n=NODES.filter(function(o){return o.id===id;})[0];if(!n)return;var w=state.world;if(w.gather.day!==absDay())w.gather={day:absDay(),used:[]};
+ if(w.gather.used.indexOf(id)>=0){toast('오늘은 이미 채집했어요. 다음 날 다시 와 주세요.');return;}
+ if(Math.hypot(w.player.x-(n.x+8),w.player.y-(n.y+15))>23){walkTo(n.x+8,n.y+20);if(movePath.length){pendingGather=id;toast('채집하러 이동해요.');}return;}
+ var qty=n.item==='ore'||n.item==='honey'?1:3;if(!changeItem('mat:'+n.item,qty)){toast('가방에 공간이 부족해요.');return;}w.gather.used.push(id);w.stats.explore++;saveWorld();addXp(5);renderNodes();renderPanel();toast(MATERIALS[n.item].name+' +'+qty+' · +5 EXP');
+}
+function overview(){var h='<button class="close" data-act="close" aria-label="닫기">×</button><h3>우리 마을 지도</h3><div class="overview"><svg viewBox="0 0 384 256">'+buildScene()+r(state.world.player.x-3,state.world.player.y-3,6,6,'#ffea80')+'</svg></div><p class="tiny">지역을 선택하면 길을 따라 걸어가요. 방향키·WASD·화면의 이동 버튼으로도 움직일 수 있어요.</p><div class="grid2">';Object.keys(REGIONS).forEach(function(id){h+='<button class="btn" data-act="region" data-id="'+id+'">'+REGIONS[id].name+'</button>';});openModal(h+'</div>');}
+function craftItem(id){var rec=RECIPES.filter(function(r){return r.id===id;})[0];if(!rec)return;if(itemCount(rec.out)+rec.qty>99999){toast('가방에 공간이 부족해요.');return;}if(!Object.keys(rec.inputs).every(function(k){return itemCount(k)>=rec.inputs[k];})){toast('재료가 부족해요.');return;}Object.keys(rec.inputs).forEach(function(k){changeItem(k,-rec.inputs[k]);});changeItem(rec.out,rec.qty);worldCounter('crafted',1);addXp(10);toast(rec.name+' 완성!');renderPanel();}
+function adoptPet(id){if(!PETS[id]||state.world.pet)return;state.world.pet={id:id,bond:0,feed:-1,pat:-1};saveWorld();refreshActor();renderPanel();toast(PETS[id].name+'와 가족이 되었어요!');}
+function carePet(kind){var p=state.world.pet;if(!p||['feed','pat'].indexOf(kind)<0||p[kind]===absDay())return;if(kind==='feed'){var crop=CROP_ORDER.filter(function(id){return (state.bag[id]||0)>0;})[0];if(!crop){toast('밥으로 줄 수확물 1개가 필요해요.');return;}changeItem('crop:'+crop,-1);}p[kind]=absDay();p.bond=Math.min(100,p.bond+1);saveWorld();addXp(3);renderPanel();var el=$('petFollower');if(el){el.classList.remove('pet-happy');void el.offsetWidth;el.classList.add('pet-happy');}toast(kind==='feed'?'맛있게 먹었어요! 교감 +1':'기분 좋게 기대 와요. 교감 +1');}
+function learnSkill(id){if(!SKILLS[id]||state.world.skills[id]>=3||skillPoints()<1)return;state.world.skills[id]++;saveWorld();renderPanel();toast(SKILLS[id].name+' Lv.'+state.world.skills[id]);}
+function skillPoints(){return Math.max(0,state.lv-1-Object.keys(SKILLS).reduce(function(n,k){return n+state.world.skills[k];},0));}
+function listStock(key){if(!itemDef(key)||state.world.stock.length>=3||itemCount(key)<1){toast('물건이 없거나 진열대가 가득 찼어요.');return;}changeItem(key,-1);state.world.stock.push({item:key,qty:1,day:absDay()});saveWorld();renderPanel();toast('진열했어요. 다음 날 주민이 사러 와요.');}
+function cancelStock(index){var q=state.world.stock[index];if(!q)return;if(itemCount(q.item)+q.qty>99999){toast('가방에 공간이 부족해요.');return;}changeItem(q.item,q.qty);state.world.stock.splice(index,1);saveWorld();renderPanel();}
+function settleShop(){var income=0,count=0;state.world.stock=state.world.stock.filter(function(q){if(q.day>=absDay())return true;income+=Math.max(1,Math.round(itemSell(q.item)*(dailyEvent()==='장터 날'?1.5:1.25)))*q.qty;count+=q.qty;return false;});if(income){addGold(income);state.world.stats.sales+=count;toast('가게에서 '+count+'개 판매! +'+income+' G');}}
+function letters(){var list=[{id:'welcome',name:'마을에 온 걸 환영해요',from:'마을 이장',text:'빈 밭부터 천천히 가꿔 보세요. 숲에서 주운 나뭇가지와 돌은 공방에서 쓸 수 있어요. 작은 선물을 함께 보내요.',gold:20}];RESIDENTS.forEach(function(r){if(state.aff[r.id].h>=3)list.push({id:'friend-'+r.id,name:r.name+'의 안부',from:r.name,text:'네가 마을에 와서 참 좋아. 오늘도 너무 서두르지 말고 네가 좋아하는 하루를 보내! 다음에 만나면 또 이야기하자.',item:'mat:honey'});});if(state.world.visits.length===4)list.push({id:'explorer',name:'마을 곳곳에 남긴 발자국',from:'탐험 동호회',text:'숲과 해변, 광산까지 모두 다녀왔군요! 작은 여행의 기념품을 받아 주세요.',gold:60});return list;}
+function claimLetter(id){var m=letters().filter(function(o){return o.id===id;})[0];if(!m||state.world.mails[id])return;state.world.mails[id]=true;if(m.gold)addGold(m.gold);if(m.item)changeItem(m.item,1);saveWorld();renderPanel();toast('편지의 선물을 받았어요.');}
+function claimFestival(){var key='festival-'+absDay();if(state.world.events[key]||state.day!==14&&state.day!==21)return;if(state.day===14){var cid=CROP_ORDER.filter(function(id){return itemCount('crop:'+id)>0;})[0];if(!cid){toast('축제에 가져갈 수확물 1개가 필요해요.');return;}changeItem('crop:'+cid,-1);}state.world.events[key]=true;addGold(state.day===14?60:30);addXp(10);saveWorld();renderPanel();toast('함께해 줘서 고마워요! 축제 선물을 받았어요.');}
+function sellOne(key){if(!itemDef(key)||itemCount(key)<1)return;changeItem(key,-1);addGold(itemSell(key));saveWorld();renderPanel();}
+var oldAddGold=addGold;addGold=function(n){oldAddGold(n);if(state.world&&n>0){state.world.stats.earned=Math.min(1000000000,state.world.stats.earned+n);saveWorld();}};
+var oldHarvest=harvest;harvest=function(i){var ready=state.plots[i]&&state.plots[i].s>=4;oldHarvest(i);if(ready){worldCounter('harvest',1);var bonus=state.world.skills.farm*3;if(bonus)addGold(bonus);renderPanel();}};
+var oldPullFish=pullFish;pullFish=function(){oldPullFish();worldCounter('fish',1);var bonus=state.world.skills.fish*2;if(bonus)addGold(bonus);};
+var oldTalk=talk;talk=function(id){var before=state.aff[id]&&state.aff[id].talk;oldTalk(id);if(state.aff[id]&&state.aff[id].talk!==before&&state.world.skills.social)addXp(state.world.skills.social*2);};
+var oldRollFish=rollFish;rollFish=function(){if(state.world.time!=='night')return oldRollFish();var total=FISH_ORDER.reduce(function(n,id){return n+FISH[id].w*(FISH[id].rar==='rare'||FISH[id].rar==='legend'?1.3:1);},0),x=Math.random()*total;for(var i=0;i<FISH_ORDER.length;i++){var f=FISH[FISH_ORDER[i]];x-=f.w*(f.rar==='rare'||f.rar==='legend'?1.3:1);if(x<=0)return FISH_ORDER[i];}return 'crucian';};
+function worldNewDay(){settleShop();if(state.world.gather.day!==absDay())state.world.gather={day:absDay(),used:[]};if(weather()==='비'){state.plots.forEach(function(p,i){if(p&&p.s<4&&!p.w){p.s=Math.min(4,p.s+1);p.w=true;S.set(KEY.plot(i),JSON.stringify(p));}});toast('비가 텃밭에 물을 주었어요.');}saveWorld();renderScene();renderPanel();}
+var oldRoomBG=roomBG;roomBG=function(){var h=oldRoomBG();if(state.world.room.wall==='rose')h=h.replace(/#e8d3ab/g,'#e4bdbe').replace(/#dcc79a/g,'#caa3a6');if(state.world.room.wall==='sage')h=h.replace(/#e8d3ab/g,'#c5d5b6').replace(/#dcc79a/g,'#a7bd98');if(state.world.room.floor==='dark')h=h.replace(/#b98a55/g,'#806147').replace(/#a97a48/g,'#6d503c');if(state.world.room.floor==='light')h=h.replace(/#b98a55/g,'#d2b58a').replace(/#a97a48/g,'#b79a70');return h;};
+var oldPlaceAt=placeAt;placeAt=function(cell){if(roomTool==='rotate'){if(!state.room[cell]){toast('배치된 가구를 눌러 회전해요.');return;}state.world.room.rot[cell]=((state.world.room.rot[cell]||0)+1)%4;saveWorld();renderPanel();return;}state.world.room.rot[cell]=0;saveWorld();oldPlaceAt(cell);};
+function roomOptions(){return '<div class="sect"><div class="row wrap"><button class="btn btn-sm" data-act="roomtool" data-id="place" aria-pressed="'+(roomTool==='place')+'">배치·회수</button><button class="btn btn-sm" data-act="roomtool" data-id="rotate" aria-pressed="'+(roomTool==='rotate')+'">회전</button><label class="tiny">벽지 <select data-setting="wall">'+options([['warm','크림'],['rose','장미'],['sage','세이지']],state.world.room.wall)+'</select></label><label class="tiny">바닥 <select data-setting="floor">'+options([['wood','나무'],['dark','진한 나무'],['light','밝은 나무']],state.world.room.floor)+'</select></label></div></div>';}
+var oldRoomHTML=roomHTML;roomHTML=function(){var h=oldRoomHTML();h=h.replace(/(<button class="cell[^>]*data-i="(\d+)"[^>]*>)(<svg[\s\S]*?<\/svg>)/g,function(all,head,i,art){return head+'<span class="furn-turn" style="transform:rotate('+((state.world.room.rot[i]||0)*90)+'deg)">'+art+'</span>';});return roomOptions()+h;};
+function options(list,value){return list.map(function(o){return '<option value="'+esc(o[0])+'"'+(String(o[0])===String(value)?' selected':'')+'>'+esc(o[1])+'</option>';}).join('');}
+function lifeNav(){var list=[['adventure','탐험'],['pets','반려동물'],['craft','공방·요리'],['shop','내 가게'],['mail','우체국'],['skills','스킬'],['avatar','옷장'],['bag','가방'],['events','마을 소식'],['stats','통계'],['editor','편집기'],['settings','설정·백업']];return '<div class="sect"><div class="life-menu">'+list.map(function(a){return '<button class="btn btn-sm" data-act="life" data-id="'+a[0]+'" aria-pressed="'+(lifeMode===a[0])+'">'+a[1]+'</button>';}).join('')+'</div></div>';}
+function adventureHTML(){var w=state.world,h='<div class="sect"><div class="sect-h"><b>산책과 탐험</b><span>'+w.visits.length+' / 4 지역</span></div><p class="tiny">바닥을 눌러 걷거나 방향키·WASD로 움직여요. 반짝이는 재료를 누르면 가까이 가서 채집해요. 재료는 다음 날 다시 생겨요.</p><div class="grid2">';Object.keys(REGIONS).forEach(function(id){h+='<button class="card region-card" data-act="region" data-id="'+id+'"><b>'+REGIONS[id].name+'</b><small>'+REGIONS[id].desc+'</small><span>'+(w.visits.indexOf(id)>=0?'다녀온 곳':'아직 가 보지 않은 곳')+'</span></button>';});return h+'</div><div class="row wrap" style="margin-top:8px"><button class="btn" data-act="map">전체 지도</button><button class="btn" data-act="home">집 앞으로 돌아가기</button></div></div>';}
+function petsHTML(){var p=state.world.pet,h='<div class="sect"><div class="sect-h"><b>작은 가족</b></div>';if(!p){h+='<p class="tiny">한 친구와 가족이 되면 산책할 때 곁을 따라와요. 첫 입양은 무료예요.</p><div class="grid3">';Object.keys(PETS).forEach(function(id){h+='<button class="card pet-card" data-act="adopt" data-id="'+id+'">'+pix(ART[PETS[id].art])+'<b>'+PETS[id].name+'</b><small>함께 살기</small></button>';});return h+'</div></div>';}h+='<div class="pet-preview">'+pix(ART[PETS[p.id].art])+'</div><b>'+PETS[p.id].name+'</b><p class="tiny">교감 '+p.bond+' / 100 · '+(p.bond<10?'조금씩 마음을 열고 있어요':p.bond<30?'네 곁이 편안해 보여요':'가장 좋아하는 사람을 따라다녀요')+'</p><div class="bar gold"><i style="width:'+p.bond+'%"></i></div><div class="row wrap" style="margin-top:10px"><button class="btn" data-act="petcare" data-id="feed"'+(p.feed===absDay()?' disabled':'')+'>'+(p.feed===absDay()?'밥 먹음':'밥 주기 · 수확물 1개')+'</button><button class="btn" data-act="petcare" data-id="pat"'+(p.pat===absDay()?' disabled':'')+'>'+(p.pat===absDay()?'쓰다듬음':'쓰다듬기')+'</button></div><p class="tiny">밥과 쓰다듬기는 각각 게임 내 하루 한 번 교감이 올라요.</p>';return h+'</div>';}
+function craftHTML(){var h='<div class="sect"><div class="sect-h"><b>공방과 부엌</b></div><p class="tiny">탐험으로 모은 재료와 수확물로 만들어요. 완성품은 가방에 보관돼요.</p>';RECIPES.forEach(function(rec){var ready=Object.keys(rec.inputs).every(function(k){return itemCount(k)>=rec.inputs[k];});h+='<div class="card quest-card"><div class="quest-art">'+itemArt(rec.out)+'</div><div class="quest-info"><b>'+rec.name+'</b><small>'+Object.keys(rec.inputs).map(function(k){return esc(itemDef(k).name)+' '+itemCount(k)+'/'+rec.inputs[k];}).join(' · ')+'</small></div><button class="btn btn-sm" data-act="craft" data-id="'+rec.id+'"'+(ready?'':' disabled')+'>만들기</button></div>';});return h+'</div>';}
+function inventoryKeys(){return CROP_ORDER.map(function(id){return 'crop:'+id;}).concat(Object.keys(MATERIALS).map(function(id){return 'mat:'+id;}),FURN_ORDER.map(function(id){return 'furn:'+id;})).filter(function(k){return itemCount(k)>0;});}
+function shopHTML(){var h='<div class="sect"><div class="sect-h"><b>나의 작은 가판대</b><span>'+state.world.stock.length+' / 3칸</span></div><p class="tiny">진열한 물건은 다음 날 주민이 구매해요. 기본 판매가의 125%, 장터 날은 150%를 받아요. 농작물도 수확 보상에 더해 판매할 수 있어요.</p>';state.world.stock.forEach(function(q,i){h+='<div class="card quest-card"><div class="quest-art">'+itemArt(q.item)+'</div><div class="quest-info"><b>'+esc(itemDef(q.item).name)+'</b><small>진열 중 · '+q.qty+'개</small></div><button class="btn btn-sm" data-act="cancelstock" data-i="'+i+'">회수</button></div>';});h+='<h4>진열할 물건</h4>';var keys=inventoryKeys();if(!keys.length)h+='<p class="tiny">수확하거나 재료를 채집하면 진열할 수 있어요.</p>';keys.forEach(function(k){h+='<div class="card quest-card"><div class="quest-art">'+itemArt(k)+'</div><div class="quest-info"><b>'+esc(itemDef(k).name)+'</b><small>보유 '+itemCount(k)+' · 기본 판매가 '+itemSell(k)+' G</small></div><button class="btn btn-sm" data-act="stock" data-id="'+k+'"'+(state.world.stock.length>=3?' disabled':'')+'>1개 진열</button></div>';});return h+'</div>';}
+function mailHTML(){var h='<div class="sect"><div class="sect-h"><b>우체통</b><span>'+letters().filter(function(m){return !state.world.mails[m.id];}).length+'통의 새 편지</span></div>';letters().forEach(function(m){h+='<article class="card letter"><b>'+esc(m.name)+'</b><small>보낸 사람 · '+esc(m.from)+'</small><p>'+esc(m.text)+'</p><button class="btn btn-sm" data-act="letter" data-id="'+m.id+'"'+(state.world.mails[m.id]?' disabled':'')+'>'+(state.world.mails[m.id]?'선물 받음':m.gold?m.gold+' G 받기':itemDef(m.item).name+' 받기')+'</button></article>';});return h+'</div>';}
+function skillsHTML(){var h='<div class="sect"><div class="sect-h"><b>마을 생활 스킬</b><span>남은 포인트 '+skillPoints()+'</span></div><p class="tiny">레벨이 오를 때마다 포인트를 하나 얻어요. 각 스킬은 3단계까지 배울 수 있어요.</p>';Object.keys(SKILLS).forEach(function(id){h+='<div class="card quest-card"><div class="quest-info"><b>'+SKILLS[id].name+' Lv.'+state.world.skills[id]+'</b><small>한 단계마다 '+SKILLS[id].desc+'</small></div><button class="btn btn-sm" data-act="skill" data-id="'+id+'"'+(skillPoints()<1||state.world.skills[id]>=3?' disabled':'')+'>배우기 · 1P</button></div>';});return h+'</div>';}
+function avatarHTML(){var p=state.world.player;return '<div class="sect"><div class="sect-h"><b>나의 옷장</b></div><div class="avatar-preview">'+avatarArt()+'</div><div class="setting-grid"><label>머리색<select data-setting="hair">'+options([['brown','밤색'],['black','검정'],['gold','금색']],p.hair)+'</select></label><label>상의<select data-setting="shirt">'+options([['green','풀빛'],['blue','하늘빛'],['rose','장밋빛']],p.shirt)+'</select></label><label>밀짚모자<select data-setting="hat">'+options([['no','벗기'],['yes','쓰기']],p.hat?'yes':'no')+'</select></label></div></div>';}
+function bagHTML(){var h='<div class="sect"><div class="sect-h"><b>수확물·재료·가구 가방</b></div><label class="tiny">이름으로 찾기<input id="bagSearch" type="search" placeholder="예: 나무, 딸기" maxlength="30"></label><div class="bag-list">';var keys=inventoryKeys();if(!keys.length)h+='<p class="tiny">아직 모은 물건이 없어요.</p>';keys.forEach(function(k){h+='<div class="card quest-card bag-row" data-name="'+esc(itemDef(k).name)+'"><div class="quest-art">'+itemArt(k)+'</div><div class="quest-info"><b>'+esc(itemDef(k).name)+'</b><small>'+({crop:'수확물',mat:'재료·요리',furn:'가구'})[k.split(':')[0]]+' · '+itemCount(k)+'개</small></div><button class="btn btn-sm" data-act="sellone" data-id="'+k+'">1개 판매 · '+itemSell(k)+' G</button></div>';});return h+'</div></div>';}
+function eventsHTML(){var w=weather(),event=dailyEvent();return '<div class="sect"><div class="sect-h"><b>오늘의 마을 소식</b><span>'+SEASONS[state.season].k+' '+state.day+'일</span></div><div class="card"><b>'+w+' · '+(state.world.time==='night'?'고요한 밤':'햇살 드는 낮')+'</b><p class="tiny">비 오는 날에는 밭에 물을 자동으로 줘요. 밤에는 희귀 물고기의 추첨 가중치가 30% 높아져요.</p><button class="btn btn-sm" data-act="time">'+(state.world.time==='night'?'낮으로':'밤으로')+' 바꾸기</button></div><article class="card letter"><b>'+event+'</b><p class="tiny">7일: 장터 판매 보너스 · 14일: 수확물 1개를 나누는 수확 축제 · 21일: 이웃의 날</p>'+(state.day===14||state.day===21?'<button class="btn btn-sm" data-act="festival"'+(state.world.events['festival-'+absDay()]?' disabled':'')+'>'+(state.world.events['festival-'+absDay()]?'참여 완료':'함께하기')+'</button>':'<span class="tiny">다음 축제까지 천천히 마을을 즐겨요.</span>')+'</article></div>';}
+function statsHTML(){var st=state.world.stats,labels={harvest:'수확 횟수',fish:'낚시 성공',explore:'채집 횟수',crafted:'제작 횟수',sales:'가게 판매',earned:'획득 골드'};return '<div class="sect"><div class="sect-h"><b>나의 마을 발자국</b></div><p class="tiny">이번 확장 이후의 활동을 기록해요. 기존 도감과 친밀도는 성장 수첩에서 계속 반영돼요.</p><div class="grid2">'+Object.keys(labels).map(function(k){return '<div class="stat"><em>'+labels[k]+'</em><b>'+fmt(st[k])+(k==='earned'?' G':'')+'</b></div>';}).join('')+'</div><p class="tiny">발견한 지역 '+state.world.visits.length+' / 4 · 주민 평균 친밀도 '+(RESIDENTS.reduce(function(n,r){return n+state.aff[r.id].h;},0)/RESIDENTS.length).toFixed(1)+' / 5</p></div>';}
+function settingsHTML(){return '<div class="sect"><div class="sect-h"><b>설정과 저장</b></div><label class="setting-check"><input type="checkbox" data-setting="motion"'+(state.world.motion?' checked':'')+'> 걷기·나뭇잎·물결 모션</label><p class="tiny">이동 버튼을 누른 채 걸을 수 있어요. 키보드 방향키·WASD도 사용할 수 있어요. 모션을 꺼도 이동과 게임 진행은 가능해요.</p><div class="row wrap"><button class="btn" data-act="backup">저장 파일 내보내기</button><label class="btn file-label">백업 불러오기<input id="restoreFile" type="file" accept="application/json,.json"></label></div><p class="tiny">골드·도감·주민·방 배치·확장 생활과 직접 만든 콘텐츠를 함께 보관해요. 불러오기 전 현재 저장을 한 번 더 보관해요.</p>'+(S.get('dv.restoreBackup')?'<button class="btn btn-sm" data-act="undoRestore">불러오기 전 저장으로 되돌리기</button>':'')+'<p class="tiny">'+(S.ok?'이 브라우저에 자동 저장 중':'이 브라우저에서 저장을 사용할 수 없어요. 내보내기로 기록을 보관해 주세요.')+'</p></div>';}
+function lifeHTML(){var pages={adventure:adventureHTML,pets:petsHTML,craft:craftHTML,shop:shopHTML,mail:mailHTML,skills:skillsHTML,avatar:avatarHTML,bag:bagHTML,events:eventsHTML,stats:statsHTML,editor:editorHTML,settings:settingsHTML};return lifeNav()+(pages[lifeMode]||adventureHTML)();}
+var oldRenderPanel=renderPanel;renderPanel=function(){if(curTab==='life')$('pane-life').innerHTML=lifeHTML();else oldRenderPanel();};
+function openLife(mode){lifeMode=mode;closeModal();setTab('life');}
+/* 직접 만든 콘텐츠도 같은 파일의 게임 데이터에 합친다. */
+var customConfig={crops:[],furniture:[],residents:[]},customRaw=null;
+function safeText(value,max){return typeof value==='string'&&value.trim().length>0&&value.length<=max&&!/[<>&"\x00-\x1f]/.test(value);}
+function validGrid(art){return Array.isArray(art)&&art.length===16&&art.every(function(row){return typeof row==='string'&&row.length===16&&row.split('').every(function(ch){return ch==='.'||Object.prototype.hasOwnProperty.call(PIX,ch);});});}
+function validateCustom(data){
+ if(!data||typeof data!=='object'||!['crops','furniture','residents'].every(function(k){return Array.isArray(data[k])&&data[k].length<31;}))throw Error('콘텐츠 파일 형식을 확인해 주세요.');
+ var ids={},cropIds=CROP_ORDER.slice(),furnIds=FURN_ORDER.slice();
+ ['crops','furniture','residents'].forEach(function(kind){data[kind].forEach(function(o){if(!o||!/^u_[a-z0-9_]{1,40}$/.test(o.id)||ids[o.id]||!safeText(o.name,24))throw Error('콘텐츠 이름이나 식별자가 올바르지 않아요.');ids[o.id]=true;if(kind==='crops')cropIds.push(o.id);if(kind==='furniture')furnIds.push(o.id);});});
+ data.crops.forEach(function(o){if(!validGrid(o.art)||!Number.isInteger(o.seed)||o.seed<0||o.seed>10000||!Number.isInteger(o.sell)||o.sell<1||o.sell>10000||!Number.isInteger(o.lv)||o.lv<1||o.lv>50||!safeText(o.desc,80))throw Error('작물의 가격·레벨·도트 그림을 확인해 주세요.');});
+ data.furniture.forEach(function(o){if(!validGrid(o.art)||['normal','rare','legend'].indexOf(o.rar)<0||!Number.isInteger(o.price)||o.price<1||o.price>10000)throw Error('가구의 가격·등급·도트 그림을 확인해 주세요.');});
+ data.residents.forEach(function(o){if(['rabbit','fox','bear','otter','squirrel'].indexOf(o.art)<0||cropIds.indexOf(o.fav)<0||furnIds.indexOf(o.gift3)<0||!Array.isArray(o.say)||o.say.length!==3||!o.say.every(function(line){return safeText(line,150);}))throw Error('주민의 취향·선물·대사를 확인해 주세요.');});
+ return data;
+}
+function registerCustom(config){
+ validateCustom(config);
+ config.crops.forEach(function(o){ART[o.id]=o.art;CROPS[o.id]={name:o.name,seed:o.seed,sell:o.sell,lv:o.lv,days:3,desc:o.desc};if(CROP_ORDER.indexOf(o.id)<0)CROP_ORDER.push(o.id);});
+ config.furniture.forEach(function(o){ART[o.id]=o.art;FURN[o.id]={name:o.name,rar:o.rar,price:o.price,art:o.id};if(FURN_ORDER.indexOf(o.id)<0)FURN_ORDER.push(o.id);});
+ config.residents.forEach(function(o){if(RESID[o.id])return;var res={id:o.id,name:o.name,sp:'새 이웃',art:o.art,fav:[o.fav],gift3:o.gift3,say:o.say.map(function(line){return [line];}),favSay:'내가 좋아하는 걸 기억해 줬구나! 고마워!',okSay:'고마워. 소중히 받을게.',hiSay:o.name+'가 반갑게 인사해요.'};RESIDENTS.push(res);RESID[o.id]=res;ROAM[o.id]={x0:200,x1:235,y0:72,y1:84};});
+}
+function loadCustom(){customRaw=S.get('dv.custom');if(customRaw){try{customConfig=validateCustom(JSON.parse(customRaw));registerCustom(customConfig);}catch(e){customConfig={crops:[],furniture:[],residents:[]};}}}
+function editorHTML(){
+ var template=ART.tomato.join('\n');return '<div class="sect"><div class="sect-h"><b>나만의 마을 콘텐츠</b><span>작물 '+customConfig.crops.length+' · 가구 '+customConfig.furniture.length+' · 주민 '+customConfig.residents.length+'</span></div><p class="tiny">직접 만든 작물은 씨앗 상점에, 가구는 상점·가챠에, 주민은 마을에 추가돼요. 그림은 16칸 × 16줄로 편집할 수 있어요.</p><form id="customForm" class="editor-form"><label>추가할 종류<select name="kind" id="customKind">'+options([['crops','작물'],['furniture','가구'],['residents','주민']],'crops')+'</select></label><label>이름<input name="name" required maxlength="24" placeholder="나만의 이름"></label><div data-custom-section="crops"><label>설명<input name="desc" maxlength="80" value="내가 기른 작은 작물"></label><div class="setting-grid"><label>씨앗 가격<input name="seed" type="number" min="0" max="10000" value="10"></label><label>수확 보상<input name="sell" type="number" min="1" max="10000" value="50"></label><label>해금 레벨<input name="lv" type="number" min="1" max="50" value="1"></label></div></div><div data-custom-section="furniture" hidden><label>가격<input name="price" type="number" min="1" max="10000" value="100"></label><label>등급<select name="rar">'+options([['normal','노멀'],['rare','레어'],['legend','전설']],'normal')+'</select></label></div><div data-custom-section="art"><label>도트 그림<textarea class="pixel-input" name="art" rows="16" spellcheck="false">'+esc(template)+'</textarea></label><p class="tiny">. 빈칸 · o 윤곽 · w 흰색 · b 갈색 · r 빨강 · g 초록 · y 노랑 · c 하늘색 · n 남색 · p 분홍</p><div id="customPreview" class="pixel-preview">'+pix(ART.tomato)+'</div></div><div data-custom-section="residents" hidden><label>모습<select name="appearance">'+options([['rabbit','토끼'],['fox','여우'],['bear','곰'],['otter','수달'],['squirrel','다람쥐']],'rabbit')+'</select></label><label>좋아하는 작물<select name="fav">'+options(CROP_ORDER.map(function(id){return [id,CROPS[id].name];}),CROP_ORDER[0])+'</select></label><label>♥3 선물<select name="gift3">'+options(FURN_ORDER.map(function(id){return [id,FURN[id].name];}),FURN_ORDER[0])+'</select></label>'+['처음 만났을 때','친해졌을 때','아주 친할 때'].map(function(label,i){return '<label>'+label+'<input name="say'+i+'" maxlength="150" value="'+['안녕! 만나서 반가워.','오늘도 같이 산책할래?','네가 있어서 이 마을이 더 좋아.'][i]+'"></label>';}).join('')+'</div><button class="btn btn-gold" type="submit">마을에 추가</button><p id="customError" class="form-error" role="status"></p></form><p class="tiny">추가한 콘텐츠는 백업 파일에도 함께 들어가요.</p></div>';
+}
+function submitCustom(form){
+ var d=new FormData(form),kind=d.get('kind'),id='u_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6),o={id:id,name:String(d.get('name')).trim()};
+ if(S.get('dv.custom')!==customRaw)throw Error('다른 창에서 콘텐츠가 바뀌었어요. 현재 그림을 복사한 뒤 새로고침해 주세요.');
+ if(!Object.prototype.hasOwnProperty.call(customConfig,kind))throw Error('추가할 종류를 선택해 주세요.');
+ if(kind==='crops'){o.seed=Number(d.get('seed'));o.sell=Number(d.get('sell'));o.lv=Number(d.get('lv'));o.desc=String(d.get('desc')).trim();o.art=String(d.get('art')).trim().split(/\r?\n/);}
+ if(kind==='furniture'){o.price=Number(d.get('price'));o.rar=d.get('rar');o.art=String(d.get('art')).trim().split(/\r?\n/);}
+ if(kind==='residents'){o.art=d.get('appearance');o.fav=d.get('fav');o.gift3=d.get('gift3');o.say=[0,1,2].map(function(i){return String(d.get('say'+i)).trim();});}
+ var next=JSON.parse(JSON.stringify(customConfig));next[kind].push(o);validateCustom(next);if(!S.ok)throw Error('저장을 사용할 수 없어서 콘텐츠를 추가할 수 없어요.');
+ localStorage.setItem('dv.custom',JSON.stringify(next));customRaw=S.get('dv.custom');customConfig=next;registerCustom(next);loadAll();renderScene();renderPanel();toast(esc(o.name)+' 추가 완료!');
+}
+function storageEntries(){var out={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('dv.')===0&&k!=='dv.restoreBackup'&&k!=='dv.t')out[k]=localStorage.getItem(k);}return out;}
+function makeBackup(){saveWorld();return {format:'dopamine-village',version:1,entries:storageEntries()};}
+function validateBackup(pack){
+ if(!pack||pack.format!=='dopamine-village'||pack.version!==1||!pack.entries||typeof pack.entries!=='object'||Array.isArray(pack.entries)||Object.keys(pack.entries).length>600)throw Error('도파민 마을 백업 파일이 아니에요.');
+ var entries=pack.entries,cfg=entries['dv.custom']?validateCustom(JSON.parse(entries['dv.custom'])):{crops:[],furniture:[],residents:[]};
+ var cropIds=CROP_ORDER.filter(function(id){return id.indexOf('u_')!==0;}).concat(cfg.crops.map(function(o){return o.id;})),furnIds=FURN_ORDER.filter(function(id){return id.indexOf('u_')!==0;}).concat(cfg.furniture.map(function(o){return o.id;})),resIds=RESIDENTS.filter(function(o){return o.id.indexOf('u_')!==0;}).map(function(o){return o.id;}).concat(cfg.residents.map(function(o){return o.id;}));
+ var allowed=/^dv\.(gold|xp|lv|day|season|year|world|custom|orders|milestones|stat|picks|plot\.[0-3]|room\.(?:[0-9]|1[01])|(?:inv|bag|aff)\.[a-z][a-z0-9_]{0,48}|cx\.(?:crop|fish|furn)\.[a-z][a-z0-9_]{0,48})$/;
+ Object.keys(entries).forEach(function(k){var v=entries[k];if(!allowed.test(k)||typeof v!=='string'||v.length>250000)throw Error('백업에 알 수 없는 저장 항목이 있어요.');
+  if(/^dv\.(gold|xp|lv|day|season|year|inv\.|bag\.)/.test(k)){if(!/^\d+$/.test(v)||Number(v)>1000000000)throw Error('골드·수량·날짜를 확인해 주세요.');if(k==='dv.lv'&&Number(v)<1||k==='dv.day'&&(Number(v)<1||Number(v)>28)||k==='dv.season'&&Number(v)>3)throw Error('날짜나 레벨이 올바르지 않아요.');}
+  if(k.indexOf('dv.plot.')===0&&v!==''){var p=JSON.parse(v);if(!p||cropIds.indexOf(p.c)<0||!Number.isInteger(p.s)||p.s<1||p.s>4||typeof p.w!=='boolean')throw Error('밭 저장을 확인해 주세요.');}
+  if(k.indexOf('dv.room.')===0&&v!==''&&furnIds.indexOf(v)<0)throw Error('방에 없는 가구가 기록되어 있어요.');
+  if(k.indexOf('dv.inv.')===0&&furnIds.indexOf(k.slice(7))<0||k.indexOf('dv.bag.')===0&&cropIds.indexOf(k.slice(7))<0)throw Error('알 수 없는 물건이 있어요.');
+  if(k.indexOf('dv.aff.')===0){var a=JSON.parse(v);if(resIds.indexOf(k.slice(7))<0||!a||!Number.isInteger(a.h)||a.h<0||a.h>5||!Number.isInteger(a.talk)||!Number.isInteger(a.gift)||typeof a.g3!=='boolean'||typeof a.g5!=='boolean'||a.last!==undefined&&(typeof a.last!=='string'||a.last.length>1500||/[<>&\x00]/.test(a.last)))throw Error('주민 저장을 확인해 주세요.');}
+  if(k.indexOf('dv.cx.')===0&&v!=='1'&&v!=='0')throw Error('도감 저장을 확인해 주세요.');
+  if(k==='dv.picks'){var picks=JSON.parse(v);if(!Array.isArray(picks)||picks.length>8||!picks.every(function(id){return furnIds.indexOf(id)>=0;}))throw Error('가챠 기록을 확인해 주세요.');}
+  if(k==='dv.stat'){var st=JSON.parse(v);if(!st||typeof st.day!=='string'||!Number.isInteger(st.g)||st.g<0)throw Error('수익 기록을 확인해 주세요.');}
+  if(k==='dv.milestones'){var ms=JSON.parse(v);if(!ms||typeof ms!=='object'||Array.isArray(ms)||!Object.keys(ms).every(function(id){return MILESTONES.some(function(m){return m.id===id;})&&ms[id]===true;}))throw Error('성장 기록을 확인해 주세요.');}
+  if(k==='dv.orders'){var od=JSON.parse(v);if(!od||!Number.isInteger(od.day)||!Array.isArray(od.list)||od.list.length!==3||!od.list.every(function(q){return q&&cropIds.indexOf(q.crop)>=0&&resIds.indexOf(q.resident)>=0&&Number.isInteger(q.qty)&&q.qty>=1&&q.qty<=3&&typeof q.done==='boolean';}))throw Error('의뢰 기록을 확인해 주세요.');}
+  if(k==='dv.world'){var w=JSON.parse(v);if(!w||w.v!==1||!w.player||typeof w.player.x!=='number'||typeof w.player.y!=='number'||!isFinite(w.player.x)||!isFinite(w.player.y)||w.player.x<8||w.player.x>376||w.player.y<16||w.player.y>246)throw Error('마을 위치 저장을 확인해 주세요.');if(!w.items||!Object.keys(w.items).every(function(id){return MATERIALS[id]&&Number.isInteger(w.items[id])&&w.items[id]>=0&&w.items[id]<=99999;}))throw Error('재료 저장을 확인해 주세요.');if(w.stock&&!w.stock.every(function(q){return q&&typeof q.item==='string'&&Number.isInteger(q.qty)&&q.qty>0&&q.qty<=99&&Number.isInteger(q.day)&&q.day>=0&&['crop','mat','furn'].indexOf(q.item.split(':')[0])>=0&&((q.item.indexOf('crop:')===0&&cropIds.indexOf(q.item.slice(5))>=0)||(q.item.indexOf('furn:')===0&&furnIds.indexOf(q.item.slice(5))>=0)||(q.item.indexOf('mat:')===0&&MATERIALS[q.item.slice(4)]));}))throw Error('진열대 저장을 확인해 주세요.');}
+ });
+ return pack;
+}
+function downloadBackup(){var text=JSON.stringify(makeBackup(),null,2),url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='dopamine-village-'+state.year+'-'+state.season+'-'+state.day+'.json';a.click();setTimeout(function(){URL.revokeObjectURL(url);},2000);toast('저장 파일을 내보냈어요.');}
+function restorePackage(pack){
+ validateBackup(pack);if(!S.ok)throw Error('이 브라우저에서는 저장을 바꿀 수 없어요.');
+ var before=storageEntries(),previous={format:'dopamine-village',version:1,entries:before};
+ localStorage.setItem('dv.restoreBackup',JSON.stringify(previous));
+ try{Object.keys(before).forEach(function(k){localStorage.removeItem(k);});Object.keys(pack.entries).forEach(function(k){localStorage.setItem(k,pack.entries[k]);});}
+ catch(e){Object.keys(storageEntries()).forEach(function(k){localStorage.removeItem(k);});Object.keys(before).forEach(function(k){localStorage.setItem(k,before[k]);});throw Error('저장 공간이 부족해 불러오기를 취소했어요.');}
+ restoring=true;
+}
+function applySetting(key,value){
+ var w=state.world;
+ if(key==='hair'&&['brown','black','gold'].indexOf(value)>=0)w.player.hair=value;
+ if(key==='shirt'&&['green','blue','rose'].indexOf(value)>=0)w.player.shirt=value;
+ if(key==='hat')w.player.hat=value==='yes';
+ if(key==='wall'&&['warm','rose','sage'].indexOf(value)>=0)w.room.wall=value;
+ if(key==='floor'&&['wood','dark','light'].indexOf(value)>=0)w.room.floor=value;
+ if(key==='motion')w.motion=value===true;
+ saveWorld();refreshActor();renderPanel();
+}
+function clearMovement(){moveKeys={};movePath=[];pendingGather=null;}
+function initWorldControls(){
+ $('sceneWorld').addEventListener('click',function(e){if(e.target.closest('button')||busy||!$('modal').hidden)return;var box=$('sceneWorld').getBoundingClientRect();pendingGather=null;walkTo((e.clientX-box.left)/box.width*384,(e.clientY-box.top)/box.height*256);});
+ var aliases={ArrowLeft:'left',a:'left',A:'left',ArrowRight:'right',d:'right',D:'right',ArrowUp:'up',w:'up',W:'up',ArrowDown:'down',s:'down',S:'down'};
+ document.addEventListener('keydown',function(e){if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)||!$('modal').hidden)return;var dir=aliases[e.key];if(dir){e.preventDefault();moveKeys[dir]=true;}if(e.key==='Escape')clearMovement();});
+ document.addEventListener('keyup',function(e){var dir=aliases[e.key];if(dir)delete moveKeys[dir];});window.addEventListener('blur',clearMovement);document.addEventListener('visibilitychange',function(){if(document.hidden){clearMovement();if(!restoring&&S.get('dv.world')===worldRaw)saveWorld();}});
+ document.querySelectorAll('[data-move]').forEach(function(btn){btn.addEventListener('pointerdown',function(e){e.preventDefault();btn.setPointerCapture(e.pointerId);moveKeys[btn.dataset.move]=true;});['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){btn.addEventListener(ev,function(){delete moveKeys[btn.dataset.move];});});});
+ document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el||el.disabled||restoring)return;
+  if(S.get('dv.world')!==worldRaw){e.stopImmediatePropagation();e.preventDefault();var editing=!!$('customForm');clearMovement();loadAll();renderHUD();renderScene();if(!editing)renderPanel();toast('다른 창의 최신 저장을 불러왔어요. 다시 눌러 주세요.');}
+ },true);
+ document.addEventListener('click',function(e){var el=e.target.closest('[data-act]');if(!el||el.disabled||busy)return;var act=el.dataset.act,id=el.dataset.id,i=Number(el.dataset.i);
+  if(act==='life')openLife(id);else if(act==='map')overview();else if(act==='region')goRegion(id);else if(act==='home')returnHome();else if(act==='gather')gatherNode(id);else if(act==='craft')craftItem(id);else if(act==='adopt')adoptPet(id);else if(act==='petcare')carePet(id);else if(act==='skill')learnSkill(id);else if(act==='stock')listStock(id);else if(act==='cancelstock')cancelStock(i);else if(act==='letter')claimLetter(id);else if(act==='festival')claimFestival();else if(act==='sellone')sellOne(id);else if(act==='time'){state.world.time=state.world.time==='day'?'night':'day';saveWorld();positionActor();renderPanel();}else if(act==='roomtool'){roomTool=id;selFurn=null;renderPanel();}else if(act==='backup')downloadBackup();else if(act==='undoRestore'){try{var pack=JSON.parse(S.get('dv.restoreBackup'));validateBackup(pack);if(confirm('불러오기 전 저장으로 돌아갈까요? 현재 저장도 되돌리기용으로 보관해요.')){restorePackage(pack);location.reload();}}catch(err){toast(esc(err.message));}}
+ });
+ document.addEventListener('change',async function(e){var el=e.target;
+  if(el.dataset.setting)applySetting(el.dataset.setting,el.type==='checkbox'?el.checked:el.value);
+  if(el.id==='customKind')document.querySelectorAll('[data-custom-section]').forEach(function(box){box.hidden=box.dataset.customSection==='art'?el.value==='residents':box.dataset.customSection!==el.value;});
+  if(el.id==='restoreFile'&&el.files[0]){try{var file=el.files[0];if(file.size>1000000)throw Error('1MB 이하의 백업 파일을 선택해 주세요.');var pack=validateBackup(JSON.parse(await file.text()));if(confirm('이 백업으로 현재 마을을 불러올까요? 지금 저장은 되돌리기용으로 보관해요.')){restorePackage(pack);location.reload();}}catch(err){toast(esc(err.message));}el.value='';}
+ });
+ document.addEventListener('input',function(e){if(e.target.id==='bagSearch'){var q=e.target.value.trim();document.querySelectorAll('.bag-row').forEach(function(row){row.hidden=row.dataset.name.indexOf(q)<0;});}if(e.target.name==='art'){var rows=e.target.value.trim().split(/\r?\n/);$('customPreview').innerHTML=validGrid(rows)?pix(rows):'<span class="tiny">16칸 × 16줄을 맞춰 주세요.</span>';}});
+ document.addEventListener('submit',function(e){if(e.target.id==='customForm'){e.preventDefault();try{submitCustom(e.target);}catch(err){$('customError').textContent=err.message;}}});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('modal').hidden)closeModal();});
+ // Another tab's saved state is reflected before the next action, preserving its completed rewards.
+ var syncTimer;
+ window.addEventListener('storage',function(e){
+  if(e.key==='dv.t'||e.key&&e.key.indexOf('dv.')!==0)return;
+  if(e.key==='dv.world'&&e.newValue===worldRaw)return;
+  if(e.key==='dv.custom'&&S.get('dv.custom')!==customRaw){clearMovement();if($('customForm')){$('customError').textContent='다른 창에서 콘텐츠가 바뀌었어요. 현재 입력은 유지했어요. 그림과 대사를 복사한 뒤 새로고침해 주세요.';}else{restoring=true;location.reload();}return;}
+  clearTimeout(syncTimer);syncTimer=setTimeout(function(){var editing=!!$('customForm');clearMovement();loadAll();renderHUD();renderScene();if(!editing)renderPanel();},80);
+ });
+ window.addEventListener('pagehide',function(){if(state.world&&!restoring&&S.get('dv.world')===worldRaw)saveWorld();});
+ requestAnimationFrame(movementFrame);
+}
+loadCustom();
+
+/* ============ 12. 시작 ============ */
 loadAll();
 renderHUD();
 renderScene();
 buildSnow();
 renderPanel();
-setHint('빈 밭에서 농사 · 오두막은 내 방 · 상점과 게시판도 눌러 보세요!');
+refreshActor(); initWorldControls();
+setHint('바닥 클릭 · 방향키/WASD로 산책해요. 전체 지도에서 숲·해변·광산을 찾아보세요!');
 setInterval(moveVillagers,3400);
 setInterval(function(){
   if(Math.random()<0.55){
