@@ -4501,6 +4501,13 @@ function interiorMetrics(){
 }
 function layoutHotspots(){
   var m=interiorMetrics();
+  var svgs=document.querySelectorAll('.interior>svg');
+  for(var si=0;si<svgs.length;si++){
+    svgs[si].style.left=m.ox+'px';
+    svgs[si].style.top=m.oy+'px';
+    svgs[si].style.width=(320*m.sc)+'px';
+    svgs[si].style.height=(200*m.sc)+'px';
+  }
   var list=document.querySelectorAll('.interior .hot[data-hx]');
   for(var i=0;i<list.length;i++){
     var b=list[i], x=Number(b.getAttribute('data-hx')), y=Number(b.getAttribute('data-hy'));
