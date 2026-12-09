@@ -4497,8 +4497,9 @@ function fillHotspots(boxId,list){
 }
 function interiorMetrics(){
   var g=$('game'), vw=g.clientWidth, vh=g.clientHeight;
-  var sc=Math.min(vw/320,vh/200);
-  return {sc:sc,ox:(vw-320*sc)/2,oy:(vh-200*sc)/2};
+  var top=70, bottom=112, availH=Math.max(140,vh-top-bottom);
+  var sc=Math.min(vw/320,availH/200);
+  return {sc:sc,ox:(vw-320*sc)/2,oy:top+(availH-200*sc)/2};
 }
 function layoutHotspots(){
   var m=interiorMetrics();
