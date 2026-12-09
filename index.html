@@ -1969,6 +1969,7 @@ function seedSheet(i){
     var lock=state.lv<c.lv;
     var poor=state.gold<c.seed;
     var afford=lock?0:(c.seed>0?Math.min(empty,Math.floor(state.gold/c.seed)):empty);
+    var fillLbl=lock?('Lv.'+c.lv+' 필요'):(empty===0?'빈 밭 없음':(afford<1?'골드 부족':'빈 밭 '+afford+'칸'));
     h+='<div class="seedrow">';
     h+='<button class="seedmain" data-act="plant" data-id="'+id+'" data-i="'+i+'"'+((lock||poor)?' disabled':'')+'>';
     h+=pix(ART[id]);
@@ -1976,7 +1977,7 @@ function seedSheet(i){
     h+='<span class="price">'+(lock?'Lv.'+c.lv+' 필요':'+'+c.sell+' G')+'</span>';
     h+='</button>';
     h+='<button class="seedfill" data-act="fillall" data-id="'+id+'" aria-label="'+c.name+' — 빈 밭 전부 심기"'+(afford<1?' disabled':'')+'>';
-    h+='<b>전부 심기</b><span>빈 밭 '+afford+'칸</span></button>';
+    h+='<b>전부 심기</b><span>'+fillLbl+'</span></button>';
     h+='</div>';
   }
   h+='<p class="tiny" style="margin:8px 0 0;text-align:center">심고 나면 💧물 주기 또는 🌙다음 날로 키워요</p>';
