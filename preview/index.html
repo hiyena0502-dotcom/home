@@ -796,6 +796,8 @@ body{background:#0f1a0c}
 @media(prefers-reduced-motion:reduce){#sceneWorld *{animation:none!important}}
 
 /* 건물 클릭 영역 · 실내 불빛 */
+#indLayer,#smokeLayer{pointer-events:none!important;z-index:2}
+#indLayer>*,#smokeLayer>*{pointer-events:none!important}
 #doorLayer{z-index:3;pointer-events:none}
 #doorLayer>*{pointer-events:auto}
 .doorhit{position:absolute;background:transparent;border:2px solid transparent;padding:0;cursor:pointer}
