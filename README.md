@@ -5,6 +5,14 @@
 도트·스듀 감성의 작은 마을 게임입니다. 밭에 씨앗을 심어 수확하고, 연못에서 낚시하고,
 가챠로 가구를 뽑아 방을 꾸미고, 주민 5명과 대화·선물로 친해지면서 도감을 채웁니다. 의뢰 게시판에서 하루 세 번 수확물을 전달하고 성장 수첩의 보상도 받습니다.
 
+## 편의 기능 (UX)
+
+- **텃밭 일괄**: 마을 탭의 `🌾 전체 수확` 버튼으로 다 자란 밭을 한 번에 수확합니다(골드·경험치·도감·가방·농사 스킬 보너스 합산 반영, 합산 플로팅 팝업 `harvestAll()`). 씨앗 선택 시트의 각 씨앗 오른쪽 `전부 심기`는 빈 밭을 보유 골드가 닿는 만큼 한 번에 심습니다(`fillAll()`).
+- **내 방 꾸미기**: 가구를 고르고 빈 칸을 누르면 바로 놓이고, 놓인 가구를 누르면 가방으로 회수됩니다(가구가 있는 칸을 누르면 서로 바꿔 놓기). `🧹 전체 비우기`는 배치된 가구를 전부 `dv.inv.*`로 되돌립니다(`emptyRoom()`, 인라인 확인 단계). 기존 회전 도구·벽지·바닥 설정은 그대로입니다.
+- **가챠 천장**: `dv.pity`(0~9)를 세어 10번째 뽑기는 무조건 레어 이상을 보장합니다(`rollRarWithPity()`). 가챠 화면과 결과 창에 `레어 이상 확정까지 N회`와 진행 바를 표시합니다.
+- **상단 ⚙️ 설정**: ① 8비트 효과음 ON/OFF(`dv.sfx`, Web Audio API — 수확·낚시·가챠·버튼, 첫 탭 이후 재생) ② 닉네임 변경(`dv.playerName`, 기본 `이웃`, 주민 대사의 `예나`를 치환) ③ 세이브 백업/불러오기(`dv.*` 전체를 JSON으로 복사·붙여넣기, 인라인 확인 UI — `alert`/`confirm` 없음). 파일 백업은 기존 `생활 › 설정·백업`도 그대로 유지합니다.
+- **주민 탭**: 카드마다 좋아하는 작물과 현재 가방 보유 수량(`가방 2개`)을 함께 보여 줍니다.
+
 ## 파일
 
 | 파일 | 내용 |
@@ -16,11 +24,11 @@
 
 1. 픽셀 스프라이트 엔진 (`PIX` 팔레트, `pix()` 문자 그리드 → SVG, `ART`)
 2. 게임 데이터 (`SEASONS`, `CROPS`, `FISH`, `FURN`, `RESIDENTS`)
-3. 상태·저장 (`KEY`, `loadAll()`, `addGold()`, `addXp()`)
+3. 상태·저장 (`KEY`, `loadAll()`, `addGold()`, `addXp()`, `tpl()` 닉네임 치환)
 4. 화면 그리기 도우미 (`buildScene()` 마을 배경, `plotSVG()`, `renderPlots()`, `renderVillagers()`)
-5. 모달·탭 (`openModal()`, `setTab()`)
-6. 밭·낚시 (`seedSheet()`, `plant()`, `waterAll()`, `harvest()`, `nextDay()`, `startFish()`)
-7. 가챠·상점·방 (`doGacha()`, `buyFurn()`, `placeAt()`)
+5. 모달·탭 (`openModal()`, `setTab()`) · ⚙️설정(`settingsSheet()`) · 효과음(`playSfx()`) · 세이브 백업(`saveJSON()`, `parseSave()`, `importApply()`)
+6. 밭·낚시 (`seedSheet()`, `plant()`, `fillAll()`, `waterAll()`, `harvest()`, `harvestAll()`, `nextDay()`, `startFish()`)
+7. 가챠·상점·방 (`doGacha()`, `rollRarWithPity()`, `buyFurn()`, `placeAt()`, `emptyRoom()`)
 8. 주민 (`talk()`, `give()`, `checkHeartReward()`)
 9. 패널 그리기 (`homeHTML()`, `roomHTML()`, `gachaHTML()`, `resHTML()`, `codexHTML()`)
 10. 이벤트 (`data-act` 위임 클릭)
@@ -46,6 +54,9 @@
 | `dv.custom` | 직접 만든 작물·가구·주민 배열. `u_` 접두사 ID와 16×16 문자 그리드를 검증한 뒤 적용합니다. |
 | `dv.restoreBackup` | 백업을 불러오기 직전 저장. 다시 되돌릴 수 있도록 한 번 보관하며 내보내기에는 중첩하지 않습니다. |
 | `dv.picks` | 최근 가챠 결과 id 배열(최대 8개) |
+| `dv.pity` | 숫자 0~9 — 천장 카운터. 10번째(=`dv.pity` 9) 뽑기는 레어 이상 확정, 레어 이상이 나오면 0으로 리셋 |
+| `dv.sfx` | `'1'`(ON, 기본) 또는 `'0'`(OFF) — 8비트 효과음 설정 |
+| `dv.playerName` | 주민이 부르는 닉네임(최대 12자, 기본 `이웃`). 주민 대사의 `예나`가 이 이름으로 치환됩니다 |
 
 ## 데이터 추가하는 곳
 
