@@ -1009,6 +1009,9 @@ function $(id){ return document.getElementById(id); }
 function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 function rnd(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+/* 받침에 맞춰 조사를 고른다 (이/가, 을/를, 과/와) */
+function hasBatchim(w){ var c=w.charCodeAt(w.length-1); if(c<0xAC00||c>0xD7A3) return false; return ((c-0xAC00)%28)!==0; }
+function josa(w,a,b){ return w+(hasBatchim(w)?a:b); }
 
 var S={
   ok:(function(){ try{ localStorage.setItem('dv.t','1'); localStorage.removeItem('dv.t'); return true; }catch(e){ return false; } })(),
@@ -1552,7 +1555,7 @@ function plant(i,id){
   closeModal();
   renderPlots();
   var pos=PLOT_POS[i];
-  floatText(fxPct(pos.x+9),fyPct(pos.y+3),'-'+(c.seed||0)+' G','#ffe58a');
+  if(c.seed>0) floatText(fxPct(pos.x+9),fyPct(pos.y+3),'-'+c.seed+' G','#ffe58a');
   toast('🌱 '+c.name+' 씨앗을 심었어요!');
   setHint('💧 물을 주거나 🌙 다음 날로 넘기면 쑥쑥 자라요');
   if(curTab==='home') renderPanel();
@@ -1569,7 +1572,7 @@ function onPlot(i){
     renderPlots();
     var pos=PLOT_POS[i];
     floatText(fxPct(pos.x+9),fyPct(pos.y+2),'💧','#bfe6f2');
-    if(p.s>=4) toast('✨ '+CROPS[p.c].name+'이(가) 다 자랏어요! 밭을 눌러 수확!');
+    if(p.s>=4) toast('✨ '+josa(CROPS[p.c].name,'이','가')+' 다 자랐어요! 밭을 눌러 수확!');
   } else {
     toast('오늘은 이미 물을 줬어요 · 🌙 다음 날로!');
   }
@@ -1678,7 +1681,7 @@ function missFish(){
   fishing.st='idle';
   removeBobber();
   toast('💨 물고기가 도망갔어요!');
-  setHint('아쉘아요… 다시 던져 볼까요?');
+  setHint('아쉬워요… 다시 던져 볼까요?');
   setTimeout(function(){ setHint('연못이나 🎣 버튼을 누르면 낚시 시작'); },2400);
 }
 function pullFish(){
@@ -1725,7 +1728,7 @@ function grantFurn(id,label){
   state.inv[id]=(state.inv[id]||0)+1;
   S.set(KEY.inv(id),state.inv[id]);
   state.cx.furn[id]=1; S.set(KEY.cx('furn',id),'1');
-  toast('🎁 '+(label?label+' — ':'')+FURN[id].name+'을(를) 받았어요'+(isNew?' (도감 NEW)':''));
+  toast('🎁 '+(label?label+' — ':'')+josa(FURN[id].name,'을','를')+' 받았어요'+(isNew?' (도감 NEW)':''));
 }
 function doGacha(){
   if(state.gold<GACHA_COST){ toast('골드가 부족해요! 작물을 수확해 보세요 🥕'); return; }
@@ -1780,7 +1783,7 @@ function buyFurn(id){
 }
 
 function selectFurn(id){
-  if((state.inv[id]||0)<=0){ toast('가방에 '+FURN[id].name+'이(가) 없어요'); return; }
+  if((state.inv[id]||0)<=0){ toast('가방에 '+josa(FURN[id].name,'이','가')+' 없어요'); return; }
   selFurn=(selFurn===id)?null:id;
   renderPanel();
 }
@@ -1807,7 +1810,7 @@ function placeAt(cell){
     S.set(KEY.inv(cur),state.inv[cur]);
     delete state.room[cell];
     S.del(KEY.room(cell));
-    toast('🖐️ '+FURN[cur].name+'을(를) 집어 들었어요');
+    toast('🖐️ '+josa(FURN[cur].name,'을','를')+' 집어 들었어요');
     renderPanel();
   } else {
     toast('마음에 드는 가구를 먼저 골라 주세요');
@@ -1824,7 +1827,7 @@ function heartsHTML(h){
 function checkHeartReward(id){
   var a=state.aff[id], res=RESID[id];
   if(a.h>=3&&!a.g3){ a.g3=true; saveAff(id); grantFurn(res.gift3,res.name+'의 선물'); }
-  if(a.h>=5&&!a.g5){ a.g5=true; saveAff(id); addGold(300); toast('💖 '+res.name+'과(와) 최고의 친구! +300 G'); }
+  if(a.h>=5&&!a.g5){ a.g5=true; saveAff(id); addGold(300); toast('💖 '+josa(res.name,'과','와')+' 최고의 친구! +300 G'); }
 }
 function talk(id){
   var a=state.aff[id], res=RESID[id];
@@ -1876,7 +1879,7 @@ function give(id,crop){
   sayBubble(id,a.last,3400);
   var vp=VPOS[id];
   if(vp) floatText(fxPct(vp.x+8),fyPct(vp.y-2),fav?'♥♥':'♥','#ff8a80');
-  toast(fav?'💖 '+res.name+'이(가) 엄청 좋아해요! (♥+2)':'💗 '+res.name+'이(가) 기뻐해요 (♥+1)');
+  toast(fav?'💖 '+josa(res.name,'이','가')+' 엄청 좋아해요! (♥+2)':'💗 '+josa(res.name,'이','가')+' 기뻐해요 (♥+1)');
   checkHeartReward(id);
   renderPanel();
 }
@@ -1927,8 +1930,8 @@ function homeHTML(){
   h+='</div></div>';
 
   h+='<div class="sect"><div class="sect-h"><b>💡 이렇게 놀아요</b></div><div class="card card-tight"><div class="tiny" style="line-height:1.65">';
-  h+='· 밭을 눌러 씨앗 심기 → 💧물 주기 / 🌙다음 날 → 다 자르면 눌러서 수확<br>';
-  h+='· 연못을 눌러 🎣낚시 · “지금이다!” 땔 타이밍에 다시 누르기<br>';
+  h+='· 밭을 눌러 씨앗 심기 → 💧물 주기 / 🌙다음 날 → 다 자라면 눌러서 수확<br>';
+  h+='· 연못을 눌러 🎣낚시 · “지금이다!” 뜰 타이밍에 다시 누르기<br>';
   h+='· 가챠 50G로 가구 뽑고 🛏️내 방 4×3칸에 배치<br>';
   h+='· 주민에게 하루 1번 말 걸고 선물하면 ♥가 올라요';
   h+='</div></div></div>';
