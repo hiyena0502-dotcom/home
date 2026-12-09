@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>window.__errs=[];window.onerror=function(m,src,l,c,e){window.__errs.push(m+" @"+l+":"+c+(e&&e.stack?"
-"+e.stack:""));};</script>
+"+e.stack:""));};addEventListener("load",function(){setTimeout(function(){var b=document.querySelector(".doorhit[data-id=\"shop\"]");if(b)b.click();},1200);});</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f7eed8">
 <meta name="description" content="도트·스듀 감성 '도파민 마을' — 밭을 가꾸고 낚시하고, 주민과 친해지며 방을 꾸미는 작은 픽셀 마을 게임.">
@@ -3912,6 +3912,10 @@ function shopArt(){
   for(x=0;x<320;x+=14){ s+=r(x,0,1,124,'#b99668'); s+=r(x+1,0,1,124,'#d6b98d'); }
   s+=r(0,0,320,8,'#8a5a30')+r(0,7,320,2,'#6b4423');
   s+=r(0,116,320,8,'#8a5a30')+r(0,116,320,2,'#c9a06a');
+  /* 바닥 */
+  s+=r(0,124,320,76,'#b98a55');
+  for(y=124;y<200;y+=9){ s+=r(0,y,320,1,'#8f6238'); s+=r(0,y+1,320,1,'#a97a48'); }
+  for(y=125;y<200;y+=18){ for(x=((y/9)%2)*26;x<320;x+=60){ s+=r(x,y,1,9,'#8f6238'); } }
   /* 왼쪽 문 */
   s+=r(6,46,42,78,'#4a2f18')+r(8,48,38,74,'#6b4423');
   for(i=0;i<3;i++){ s+=r(12+i*12,50,2,70,'#7d512e'); }
@@ -3955,10 +3959,6 @@ function shopArt(){
   s+=r(62,146,38,42,'#b98551')+r(62,146,38,3,'#d9a86a')+r(66,140,10,8,'#f7cf3a')+r(78,138,14,10,'#6aa84f');
   s+=r(104,156,30,32,'#b98551')+r(104,156,30,3,'#d9a86a')+r(108,148,8,10,'#d9534f')+r(118,150,10,8,'#f3a6b8');
   s+=r(300,150,16,20,'#b98551')+r(304,140,8,12,'#4f8f3d')+r(306,136,4,4,'#f3a6b8');
-  /* 바닥 */
-  s+=r(0,124,320,76,'#b98a55');
-  for(y=124;y<200;y+=9){ s+=r(0,y,320,1,'#8f6238'); s+=r(0,y+1,320,1,'#a97a48'); }
-  for(y=125;y<200;y+=18){ for(x=((y/9)%2)*26;x<320;x+=60){ s+=r(x,y,1,9,'#8f6238'); } }
   /* 천장 랜턴 */
   s+=r(150,0,2,16,'#5e3b1c')+r(140,16,22,10,'#4a2f18')+r(143,18,16,6,'#ffe487');
   s+='<g class="lamp-glow">'+r(134,14,34,22,'rgba(255,228,135,.2)')+r(141,18,20,14,'rgba(255,228,135,.16)')+'</g>';
@@ -3981,6 +3981,10 @@ function craftArt(){
   s+=r(304,0,16,122,'#6b4a2c')+r(304,0,16,4,'#8a6238');
   s+=r(0,0,320,12,'#7d5533')+r(0,0,320,3,'#9a6d44')+r(0,10,320,2,'#4e341f');
   s+=r(0,112,320,10,'#8a7d6a')+r(0,112,320,2,'#a99b86')+r(0,120,320,2,'#6f6455');
+  /* 걸레 · 바닥 */
+  s+=r(0,120,320,80,'#8f6238');
+  for(y=120;y<200;y+=9){ s+=r(0,y,320,1,'#6b4423'); s+=r(0,y+1,320,1,'#a9784a'); }
+  for(i=0;i<34;i++){ x=(i*47)%310; y=126+(i*29)%66; s+=r(x,y,8,1,'#7d512e'); }
   /* 오른쪽 문 */
   s+=r(268,40,40,82,'#4a2f18')+r(270,42,36,78,'#6b4423');
   for(i=0;i<3;i++){ s+=r(274+i*11,44,2,74,'#7d512e'); }
@@ -4024,10 +4028,6 @@ function craftArt(){
   s+=r(22,142,50,10,'#8a5a30')+r(24,144,46,2,'#b98551');
   s+=r(26,152,46,10,'#8a5a30')+r(28,154,42,2,'#b98551');
   s+=r(214,140,44,40,'#b98551')+r(214,140,44,3,'#d9a86a')+r(220,134,12,8,'#6aa84f');
-  /* 걸레 · 바닥 */
-  s+=r(0,120,320,80,'#8f6238');
-  for(y=120;y<200;y+=9){ s+=r(0,y,320,1,'#6b4423'); s+=r(0,y+1,320,1,'#a9784a'); }
-  for(i=0;i<34;i++){ x=(i*47)%310; y=126+(i*29)%66; s+=r(x,y,8,1,'#7d512e'); }
   s+=r(108,162,104,28,'#a9784a')+r(108,162,104,3,'#c9a06a')+r(108,187,104,3,'#8a6238');
   for(i=0;i<5;i++){ s+=r(116+i*20,170,12,2,'#96533a'); s+=r(120+i*20,178,12,2,'#96533a'); }
   /* 통 · 걸상 */
@@ -4306,7 +4306,7 @@ function useNode(id){
   var n=nodeById(id); if(!n) return;
   if(isNodeUsed(id)){ toast('오늘은 이미 채집했어요 · 🌙 다음 날에 다시'); return; }
   var need=NODE_TOOL[n.type];
-  if(activeTool!==need){ activeTool=need; renderHotbar(); toast(TOOL_DEF[need].ico+' '+TOOL_DEF[need].name+'을(를) 꺼냈어요'); }
+  if(activeTool!==need){ activeTool=need; renderHotbar(); toast(TOOL_DEF[need].ico+' '+josa(TOOL_DEF[need].name,'을','를')+' 꺼냈어요'); }
   swingAt(n);
   var lv=tools[need], out=[], title='';
   if(n.type==='tree'){
@@ -5060,6 +5060,5 @@ setInterval(function(){
 
 })();
 </script>
-<script>addEventListener("load",function(){setTimeout(function(){var b=document.querySelector(".doorhit[data-id=\"shop\"]");if(b)b.click();},1200);});</script>
 </body>
 </html>
