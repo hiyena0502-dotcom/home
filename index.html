@@ -3475,7 +3475,7 @@ var TOOL_UP={
 };
 /* 마을 채집 지점 — 하루 한 번, 다음 날 리젠 (dv.nodes) */
 var VNODES=[
-  {id:'t1',type:'tree',bx:168,by:66},{id:'t2',type:'tree',bx:182,by:30},
+  {id:'t1',type:'tree',bx:168,by:66},{id:'t2',type:'tree',bx:128,by:34},
   {id:'t3',type:'tree',bx:122,by:60},{id:'t4',type:'tree',bx:66,by:72},
   {id:'t5',type:'tree',bx:98,by:122},{id:'t6',type:'tree',bx:16,by:64},
   {id:'r1',type:'rock',bx:56,by:74},{id:'r2',type:'rock',bx:110,by:74},
@@ -3638,7 +3638,7 @@ function villageArt(){
     s+=r(px,py,pw,1,'#eeddb8');
     s+=r(px,py+ph-1,pw,1,'#bda87e');
   }
-  pathRect(78,64,14,64); pathRect(34,40,54,10); pathRect(46,50,10,26);
+  pathRect(78,64,14,64); pathRect(34,40,54,10); pathRect(46,50,10,26); pathRect(112,50,52,9);
   /* 돌길 타일 */
   for(y=66;y<126;y+=6){
     s+=r(79,y,4,3,'#dcc79a'); s+=r(84,y+1,4,3,'#e6d5ae'); s+=r(88,y,3,2,'#d2bc91');
@@ -3760,22 +3760,32 @@ function villageArt(){
   s+=r(96,60,4,3,'#b98551')+r(96,58,4,2,'#6aa84f')+r(97,57,2,1,'#f3a6b8');
   if(win){ s+=r(56,40,60,1,'#eef6ff'); s+=r(56,42,6,1,'#eef6ff'); s+=r(110,42,6,1,'#eef6ff'); }
 
-  /* ---- 공방 (숲길 입구) ---- */
-  s+=r(194,116,46,4,'rgba(30,25,12,.18)');
-  s+=r(196,96,42,22,'#b9b3a2');
-  for(y=98;y<118;y+=5){ for(x=198;x<236;x+=7){ s+=r(x,y,6,4,(x+y)%14?'#a9a390':'#c6c0ae'); } }
-  s+=r(194,94,46,4,'#6b4a2c')+r(194,94,46,1,'#8a6238')+r(194,97,46,1,'#4e341f');
-  s+=r(196,90,40,4,'#7d5533');
-  s+=r(228,78,8,18,'#9a7a5a')+r(228,78,8,1,'#b99a7a')+r(228,84,8,1,'#7d6146')+r(228,90,8,1,'#7d6146');
-  s+=r(226,76,12,2,'#6b4423');
-  s+=r(209,102,13,16,'#4a2f18')+r(210,103,11,15,'#6b4423')+r(210,108,11,1,'#5e3b1c')+r(219,109,1,5,'#3b2a1a')+r(215,105,2,2,'#f2b705');
-  s+=r(206,118,19,2,'#c4ab7f');
-  s+=r(226,102,9,8,'#4a2f18')+r(227,103,7,6,'#ffd98a')+r(230,103,1,6,'#4a2f18');
+  /* ---- 공방 (마을 오른쪽) ---- */
+  s+=r(146,50,42,4,'rgba(30,25,12,.18)');
+  /* 기와지붕 */
+  for(i=0;i<8;i++){
+    y=20+i*2; x=164-1-i*1.9; var cw=4+i*4.1;
+    s+=r(Math.round(x),y,Math.round(cw),2,(i%2===0)?'#6d716c':'#5d6260');
+    s+=r(Math.round(x),y+1,Math.round(cw),1,'rgba(20,24,22,.25)');
+  }
+  s+=r(148,36,38,3,'#4e5451')+r(148,36,38,1,'#7d8480');
+  /* 석벽 */
+  s+=r(150,36,34,14,'#b9b3a2');
+  for(y=38;y<50;y+=5){ for(x=152;x<184;x+=7){ s+=r(x,y,6,4,(x+y)%14?'#a9a390':'#c6c0ae'); } }
+  s+=r(148,36,3,14,'#8a7d6a')+r(183,36,3,14,'#8a7d6a');
+  /* 굴뚝 + 연기 */
+  s+=r(174,14,7,10,'#8a7d6a')+r(174,14,7,1,'#a99b86')+r(174,18,7,1,'#6f6455');
+  s+=r(172,12,11,2,'#5d5548');
+  /* 문 */
+  s+=r(158,38,11,12,'#4a2f18')+r(159,39,9,11,'#6b4423')+r(159,43,9,1,'#5e3b1c')+r(166,42,1,3,'#f2b705')+r(156,48,15,2,'#c4ab7f');
+  /* 창 (따뜻한 불빛) */
+  s+=r(172,38,9,7,'#4a2f18')+r(173,39,7,5,'#ffd98a')+r(176,39,1,5,'#4a2f18');
   /* 간판 + 망치 */
-  s+=r(232,99,10,7,'#c9a06a')+r(232,99,10,1,'#e3c08c')+r(235,101,3,1,'#6b4423')+r(236,100,1,3,'#6b4423');
-  /* 모루 */
-  s+=r(196,108,7,4,'#6f7880')+r(197,106,5,2,'#8a929a')+r(197,112,5,3,'#5d666d');
-  if(win){ s+=r(194,94,46,1,'#eef6ff'); }
+  s+=r(152,28,11,7,'#c9a06a')+r(152,28,11,1,'#e3c08c')+r(155,30,3,1,'#6b4423')+r(156,29,1,3,'#6b4423');
+  /* 모루 · 장작 */
+  s+=r(146,44,7,4,'#6f7880')+r(147,42,5,2,'#8a929a')+r(147,48,5,3,'#5d666d');
+  s+=r(178,46,8,3,'#8a5a30')+r(179,44,7,3,'#b98551');
+  if(win){ s+=r(148,36,38,1,'#eef6ff'); }
 
   /* ---- 게시판 ---- */
   s+=r(98,62,18,3,'#5e3b1c')+r(98,62,18,1,'#8a5a30');
@@ -3816,12 +3826,16 @@ function villageArt(){
     if(win){ s+=r(4,7,17,2,'#eef6ff'); s+=r(8,4,10,1,'#eef6ff'); }
     s+='</g>';
   }
-  bigTree(118,22,1); bigTree(148,34,1); bigTree(176,20,1);
-  bigTree(120,102,1); bigTree(154,86,1); bigTree(64,78,0.8);
+  bigTree(118,22,1); bigTree(136,58,1); bigTree(190,20,1);
+  bigTree(120,104,1); bigTree(154,86,1); bigTree(64,78,0.8);
   /* 작은 돌 · 잔디 */
   s+=r(104,92,3,2,'#9aa4ad')+r(104,94,3,1,'#6f7880');
   s+=r(58,66,2,2,'#9aa4ad');
   if(win){ s+=r(90,110,12,4,'#fbfdff')+r(93,106,6,5,'#fbfdff')+r(95,108,2,2,'#3b2a1a'); }
+  /* 옛 공방 자리는 숲 바닥으로 되돌린다 */
+  s+=r(194,84,52,40,'#73955b');
+  for(i=0;i<40;i++){ x=196+(i*29)%46; y=88+(i*17)%32; s+=r(x,y,2,1,i%2?'#8bad67':'#587944'); }
+  s+=motionTree(198,92)+motionTree(220,96);
   return s;
 }
 
@@ -4003,7 +4017,7 @@ var NODE_TOOL={tree:'axe',rock:'pick',herb:'sickle'};
 var DOORS=[
   {kind:'house',name:'내 집',em:'🚪',x:86,y:68,r:30,to:'house',ind:[22.4,15.5]},
   {kind:'shop',name:'잡화점',em:'🚪',x:37,y:53,r:30,to:'shop',ind:[9.6,12.5]},
-  {kind:'craft',name:'공방',em:'🔨',x:214,y:121,r:32,to:'craft',ind:[55.7,38.5]},
+  {kind:'craft',name:'공방',em:'🔨',x:163,y:54,r:30,to:'craft',ind:[42.4,15.2]},
   {kind:'board',name:'의뢰',em:'📋',x:107,y:78,r:24,to:'board',ind:[27.9,23.4]}
 ];
 var POND={x:150,y:98,r:42};
@@ -4140,7 +4154,7 @@ function renderDoorLayer(){
   box.innerHTML=
     '<button class="doorhit" data-act="door" data-id="house" style="left:14.5%;top:6%;width:16%;height:21%" aria-label="내 집 들어가기"><span>🏠 내 집</span></button>'
    +'<button class="doorhit" data-act="door" data-id="shop" style="left:2.6%;top:7%;width:11%;height:12%" aria-label="잡화점 들어가기"><span>🏪 잡화점</span></button>'
-   +'<button class="doorhit" data-act="door" data-id="craft" style="left:50.5%;top:29%;width:12.5%;height:15%" aria-label="공방 들어가기"><span>🔨 공방</span></button>'
+   +'<button class="doorhit" data-act="door" data-id="craft" style="left:38%;top:5.5%;width:10.5%;height:14.5%" aria-label="공방 들어가기"><span>🔨 공방</span></button>'
    +'<button class="doorhit" data-act="door" data-id="board" style="left:25%;top:23%;width:6%;height:8%" aria-label="의뢰 게시판 열기"><span>📋</span></button>'
    +'<button class="doorhit pond" data-act="pond" style="left:28.5%;top:27.5%;width:22%;height:20%" aria-label="연못에서 낚시"><span>🎣</span></button>';
 }
@@ -4953,9 +4967,20 @@ changeItem=function(key,n){
   }
   return _changeItem3(key,n);
 };
-/* 실내에서는 걷지 않는다 */
-var _walkable3=walkable;
-walkable=function(x,y){ if(SCENE!=='village') return false; return _walkable3(x,y); };
+/* 실내에서는 걷지 않는다 · 공방이 마을 안으로 옮겨진 지형 반영 */
+walkable=function(x,y){
+  if(SCENE!=='village') return false;
+  if(x<8||x>376||y<18||y>246) return false;
+  if(x>=112&&x<=189&&y>=79&&y<=120) return false;
+  if(x>=58&&x<=111&&y>=26&&y<=62) return false;
+  if(x>=14&&x<=50&&y>=24&&y<=47) return false;
+  if(x>=9&&x<=56&&y>=78&&y<=121) return false;
+  if(x>=148&&x<=186&&y>=18&&y<=50) return false;
+  if(x>=284&&x<=336&&y>=128&&y<=169) return false;
+  if(x>=122&&x<=160&&y>=140&&y<=165) return false;
+  if(x<192&&y>227&&(x<93||x>112)) return false;
+  return true;
+};
 /* 게임 UI에는 별도 힌트 줄이 없다 (토스트로 안내) */
 setHint=function(t){ /* no-op */ };
 setTab=function(t){ curTab=t; };
