@@ -299,7 +299,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
 /* ---------- tabs ---------- */
 .tabs{
   position:sticky; bottom:0; z-index:70;
-  display:grid; grid-template-columns:repeat(5,1fr); gap:4px; min-width:0;
+  display:grid; grid-template-columns:repeat(6,1fr); gap:4px; min-width:0;
   background:var(--parch3); border-top:3px solid var(--line);
   padding:5px 5px calc(5px + env(safe-area-inset-bottom));
   box-shadow:0 -3px 0 var(--shade);
@@ -372,6 +372,24 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
 .seedrow .price{font-size:12px;white-space:nowrap}
 .seedrow:disabled{opacity:.45}
 .hr{height:2px;background:var(--line3);opacity:.4;margin:9px 0}
+/* 마을 시설: 키보드 초점에서도 이름을 확인할 수 있어요. */
+#villagerLayer{z-index:3}
+.scene-hit{position:absolute;z-index:2;background:transparent;border:2px solid transparent}
+.scene-hit:hover,.scene-hit:focus-visible{border-color:#ffe58a;background:rgba(255,229,138,.12);outline:2px solid #6b4423}
+.scene-hit span{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:10px;white-space:nowrap;padding:1px 4px;background:var(--parch);border:1px solid var(--line);color:var(--ink)}
+.house-hit{left:30%;top:18%;width:27%;height:31%}
+.shop-hit{left:7%;top:15%;width:19%;height:23%}
+.board-hit{left:48%;top:49%;width:14%;height:15%}
+.quest-card{display:flex;gap:8px;align-items:center;margin:7px 0}
+.quest-card .quest-art{width:32px;height:32px;flex:none}
+.quest-card .quest-info{flex:1;min-width:0;font-size:12px}
+.quest-card small{display:block;color:var(--ink2);font-size:11px}
+.quest-card .btn{flex:none}
+.quest-card.done{opacity:.7}
+.quest-status{margin-left:3px;font-size:10px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(max-width:360px){.tabs{gap:2px}.tab{padding-left:1px;padding-right:1px}.quest-card{flex-wrap:wrap}.quest-card .btn{margin-left:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -406,6 +424,9 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
         <svg id="sceneSvg" viewBox="0 0 192 128" aria-hidden="true"></svg>
         <div class="layer" id="plotLayer"></div>
         <div class="layer" id="villagerLayer"></div>
+        <button class="scene-hit house-hit" data-act="visit" data-id="room" aria-label="오두막 · 내 방 열기"><span>내 방</span></button>
+        <button class="scene-hit shop-hit" data-act="visit" data-id="gacha" aria-label="숲속 상점 열기"><span>상점</span></button>
+        <button class="scene-hit board-hit" data-act="visit" data-id="board" aria-label="마을 의뢰 게시판 열기"><span>의뢰</span></button>
         <button class="pond-hit" id="pondHit" data-act="fish" aria-label="연못에서 낚시하기"><span class="pond-hint">🎣</span></button>
         <div class="layer" id="fwLayer"></div>
         <div id="snowLayer"></div>
@@ -423,6 +444,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
       <div class="pane" id="pane-gacha"></div>
       <div class="pane" id="pane-res"></div>
       <div class="pane" id="pane-codex"></div>
+      <div class="pane" id="pane-board"></div>
     </section>
   </main>
 
@@ -431,6 +453,7 @@ button{font-family:inherit;color:inherit;background:none;border:0;padding:0;curs
     <button class="tab" data-tab="room"><span class="em">🛏️</span><em>내 방</em></button>
     <button class="tab" data-tab="gacha"><span class="em">🎁</span><em>가챠</em></button>
     <button class="tab" data-tab="res"><span class="em">🐾</span><em>주민</em></button>
+    <button class="tab" data-tab="board"><span class="em">▤</span><em>의뢰</em></button>
     <button class="tab" data-tab="codex"><span class="em">📖</span><em>도감</em></button>
   </nav>
 </div>
@@ -895,12 +918,33 @@ var ART={
   ]
 };
 
-/* 물고기는 같은 몸통에 색만 바꿔 쓴다 */
+
+/* 확장 스프라이트: 모두 16 × 16 문자 그리드 */
+ART.tomato=["................",".......GG.......",".......GG.......",".......GG.......","....ooggggoo....","...orrggggrRo...","...orpprrrrRo...","...orpprrrrRo...","...orrrrrrrRo...","...orrrrrrrRo...","...orrrrrrrRo...","...oRRRRRRRRo...","...oooooooooo...",".....oooooo.....","................","................"];
+ART.corn=["................","................","......ooooo.....","......YyYyo.....","......YyYyo.....","......tttto.....","......YyYyo.....","...GG.YyYyogg...","...GG.ttttogg...","...GggYyYyogg...","...GggYyYyLLg...","....gLLyYyLL....","....gLLGGGLL....",".....LLGGG......",".......GGG......","................"];
+ART.blueberry=["................",".......GG.......","....gggGG.......","....gggGGLLL....",".......GGLLL....",".......GG.......","...onnnnonnno...","...oCCnnoCCno...","...onnnnonnno...","...onnnnonnno...","...oooCCnnnoo...",".....onnnnno....",".....onccnno....",".....ooooooo....","................","................"];
+ART.lavender=["................","......ppn.......","......nnn.......","......CCnnnn....","...nnnnnnCCn....","...ppnnnnnnn....","...nnn.G.nnn....","...nnn.G.nnn....","...nnn.G..G.....","....g..G..G.....","....g..GggG.....","....gLLGggG.....","....gLLG..G.....",".......G........","......BBBB......","................"];
+ART.teapot=["................",".......yy.......","......BBBB......","......BBBB......","....oooooooo....","BBBBoooooooo....","BBBBwwwwwwwoooo.",".wwwwccwwwwo..o.",".wwwwccwwwwo..o.","...owwwwwwwo..o.","...oWWWWWWWoooo.","...oWWWWWWWo....","...ooooooooo....",".....BBBBBBB....","................","................"];
+ART.books=["................","................",".....oooo.......","..ooooggo.......","..orooyyooooo...","..orooggooCCo...","..orooggooCCo...","..orooggooCCo...","..orooggooCCo...","..orooggooCCo...","..orooggoocco...","..orooggooCCo...","..ooooooooooo...",".bbbbbbbbbbbbbb.",".BBBBBBBBBBBBBB.","................"];
+ART.aquarium=["................","................",".bbbbbbbbbbbbbb.",".BBBBBBBBBBBBBB.","..occcccccccco..","..occcccccccco..","..ocCCCCCCCwCo..","..ocCCCCCCCCCo..","..ocCyyeCCGCCo..","..ocYyyyCgggCo..","..ocYCCCCCGCCo..","..oCCCCCCCGCCo..","..oTTTTTTTTTTo..","..oooooooooooo..",".BBBBBBBBBBBBBB.","................"];
+ART.workbench=["................","................",".......BB.......",".......BB.......","...kkkkBB.yyy...","...kkkkkk.YYY...",".obbbbbbbbbbbbo.",".oTTTTTTTTTTTTo.",".oooooooooooooo.","..BB........BB..","..BB........BB..","..BBDDDDDDDDBB..","..BB........BB..","..BB........BB..","..BB........BB..","................"];
+ART.moonclock=["................","....oooooooo....","..oBBBBBBBBBBo..","..oBtwwwwwwtBo..","..oBttttDtttBo..","..oBttttDtttBo..","..oBttttDtttBo..","..oBttDDDtttBo..","..oBttttttttBo..","..oBttttttttBo..","..oBBBBBBBBBBo..","..ooooyyyyoooo..","....BByyyyBB....","....BB.YY.BB....",".......YY.......","................"];
+ART.moonbed=["................","................","...yy...........","..YY........YY..","..YY........YY..","..YYwwwwooooYY..","..oCwwwwCCCCCo..","..oCwwwwCCCCCo..","..onnnnnnnnnno..","..onnnnnnynnno..","..onnwnnnyyyno..","..onnnnnnyyyno..","..onnnncnnnnno..","..oooooooooooo..","..BB........BB..","................"];
+ART.otter=["................","................","...ooo....ooo...","...oBBBBBBBBo...","..obbbbbbbbbbo..","..obttbbbbttbo..","..obtebbbbetbo..","..obbbbbbbbbbo..","..obbwweewwbbo..","..obbwwwwwwbbo..","..obbbbbbbbbbo..","...bCCccccCCb...","...bCCccccCCb...","...bCCccccCCb...","....BBB..BBB....","................"];
+ART.squirrel=["................","..ooo....ooo....","..opo....opo....","..opo....opo....","..ommmmmmmmo....","..ommmmmmmmo....","..omemmmmemo....","..ommmmmmmmoBBB.","..ommteetmmoBbb.","..ommttttmmoBbb.","..ommmmmmmmoBbb.","....ggggggg.Bbb.","....gygggyg.BBB.","....ggggggg.BBB.","...BBB..BBB.....","................"];
+ART.perch=["................","................","................",".....kkkkkk.....",".....kkkkkk.....","b..ookookoooo...","bkkbbkbbkbbeo...","bkkbbkbbkbbbo...","bkkbbkbbkbwwo...","bkkbbkbbkbbbo...","b..oooooooooo...","......kkk.......","......kkk.......","................","................","................"];
+ART.catfish=["................","................","................","................","b....kkkk.......","bkk..kkkk.......","bkkbbbbbbbbwbo..","bkkbbbbbbbbbeo..","bkkbbbbbbbbbbo..","bkkbbbbbbbbbbo..","bkkookkkookokkk.","b....kkk..k...k.","..........k...k.","................","................","................"];
+ART.koi=["................","................","................","................","bbb.kkkk........","bbbowbbbwwwww...","bwwowbbbwwwew...","bwwowwwwwbbbw...","bwwowwwwwbbbw...","bwwowwwwwbbbw...","bbboookkkoooo...","bbb...kkk.......","................","................","................","................"];
+ART.jellyfish=["................","................",".....oooooo.....","...ooccccccoo...","...bbccccccbb...","..obwwbbbbbbbo..","..obwwbbbbbbbo..","..obbbbbbbbbbo..","..obbbbbbbbbbo..","..okkkkkkkkkko..","....b..k..b.k...","....b..k..b.k...","....b..k..b.k...","....bk.k.bb.....",".....k.k.b......","................"];
+
+/* 물고기는 종별 실루엣과 팔레트를 함께 쓴다 */
 var FISH_PAL={
   crucian:{b:'#a8a08a',k:'#7d7460'},
   carp:{b:'#e8a04a',k:'#c4772a'},
   trout:{b:'#a8c8e0',k:'#6a9ac0'},
-  golden:{b:'#f7cf3a',k:'#d9a713'}
+  golden:{b:'#f7cf3a',k:'#d9a713'},
+  perch:{b:'#90b77a',k:'#446c4e'}, catfish:{b:'#94a7be',k:'#52627c'},
+  koi:{b:'#e88361',k:'#ac513b'}, jellyfish:{b:'#d9b9ed',k:'#9372b3'}
 };
 function fishArt(id){
   if(id==='boot') return pix(ART.boot);
@@ -910,8 +954,22 @@ function fishArt(id){
   for(k in base){ if(base.hasOwnProperty(k)) pal[k]=base[k]; }
   var fp=FISH_PAL[id]||FISH_PAL.crucian;
   pal.b=fp.b; pal.k=fp.k;
-  return pix(ART.crucian,{pal:pal});
+  return pix(ART[id]||ART.crucian,{pal:pal});
 }
+
+/* 작은 명암: 외곽선·눈 위치를 보존하고 몸통과 물건의 결을 더한다. */
+(function(){
+  ['rabbit','fox','bear','plant','bed','desk','shelf','chair','rug'].forEach(function(id){
+    ART[id]=ART[id].map(function(row,y){
+      return row.split('').map(function(c,x){
+        if(c==='.'||c==='o'||c==='e') return c;
+        if(y>10&&row.charAt(x+1)==='o') return ({w:'W',b:'B',g:'G',y:'Y',t:'T'})[c]||c;
+        if(y>3&&y<7&&x>3&&x<7&&(x+y)%3===0) return ({b:'t',g:'L',y:'t',W:'w'})[c]||c;
+        return c;
+      }).join('');
+    });
+  });
+})();
 
 /* ============ 2. 게임 데이터 ============ */
 var SEASONS=[
@@ -936,7 +994,11 @@ var CROPS={
   sunflower:{name:'해바라기',seed:30,sell:150,lv:3,days:3,desc:'해를 닮은 노란 꽃'},
   starfruit:{name:'별열매',seed:70,sell:340,lv:4,days:4,desc:'밤에 빛나는 별 열매'}
 };
-var CROP_ORDER=['turnip','carrot','strawberry','pumpkin','sunflower','starfruit'];
+CROPS.tomato={name:'토마토',seed:15,sell:75,lv:2,days:3,desc:'햇살을 머금은 빨간 토마토'};
+CROPS.corn={name:'옥수수',seed:20,sell:95,lv:2,days:3,desc:'알알이 달콤한 노란 옥수수'};
+CROPS.blueberry={name:'블루베리',seed:35,sell:165,lv:3,days:3,desc:'잼으로 만들고 싶은 보랏빛 열매'};
+CROPS.lavender={name:'라벤더',seed:45,sell:210,lv:4,days:3,desc:'포근한 향이 나는 보라색 꽃'};
+var CROP_ORDER=['turnip','carrot','strawberry','tomato','corn','pumpkin','sunflower','blueberry','lavender','starfruit'];
 
 var FISH={
   boot:{name:'낡은 장화',value:5,w:9,rar:'trash'},
@@ -946,7 +1008,11 @@ var FISH={
   trout:{name:'달빛송어',value:120,w:11,rar:'rare'},
   golden:{name:'황금잉어',value:300,w:4,rar:'legend'}
 };
-var FISH_ORDER=['crucian','carp','boot','shell','trout','golden'];
+FISH.perch={name:'줄무늬 농어',value:38,w:18,rar:'common'};
+FISH.catfish={name:'수염메기',value:60,w:13,rar:'common'};
+FISH.koi={name:'비단잉어',value:140,w:8,rar:'rare'};
+FISH.jellyfish={name:'별빛해파리',value:260,w:3,rar:'legend'};
+var FISH_ORDER=['crucian','carp','perch','catfish','boot','shell','trout','koi','golden','jellyfish'];
 
 var FURN={
   flowerpot:{name:'화분',rar:'normal',price:60,art:'plant'},
@@ -964,7 +1030,13 @@ var FURN={
   trophy:{name:'황금 트로피',rar:'legend',price:420,art:'trophy'},
   starlamp:{name:'별빛 스탠드',rar:'legend',price:380,art:'star'}
 };
-var FURN_ORDER=['flowerpot','rug','chair','lamp','cookie','bed','desk','shelf','catcushion','fireplace','piano','tree','trophy','starlamp'];
+FURN.teapot={name:'도자기 찻주전자',rar:'normal',price:80,art:'teapot'};
+FURN.books={name:'책 세 권',rar:'normal',price:85,art:'books'};
+FURN.aquarium={name:'작은 수족관',rar:'rare',price:180,art:'aquarium'};
+FURN.workbench={name:'손때 묻은 작업대',rar:'rare',price:190,art:'workbench'};
+FURN.moonclock={name:'달빛 괘종시계',rar:'legend',price:390,art:'moonclock'};
+FURN.moonbed={name:'별이불 침대',rar:'legend',price:440,art:'moonbed'};
+var FURN_ORDER=['flowerpot','rug','chair','lamp','cookie','teapot','books','bed','desk','shelf','catcushion','fireplace','piano','aquarium','workbench','tree','trophy','starlamp','moonclock','moonbed'];
 var RAR_NAME={normal:'노멀',rare:'레어',legend:'전설',common:'흔함',trash:'잡동사니'};
 var RAR_REFUND={normal:20,rare:45,legend:100};
 var GACHA_COST=50;
@@ -1005,6 +1077,9 @@ var RESIDENTS=[
   }
 ];
 
+RESIDENTS.push({"id":"naru","name":"나루","sp":"수달","art":"otter","fav":["tomato","corn"],"gift3":"aquarium","say":[["연못 가장자리는 미끄러워. 내 발자국만 따라와!","찌가 움직일 때는 손보다 눈을 먼저 써 봐.","물결이 동그랗게 퍼지는 거, 보고 있으면 편안해져."],["오늘은 물고기 대신 예쁜 돌을 주웠어. 여기, 봐!","네가 기른 토마토로 도시락을 싸면 좋겠다.","혼자 낚시할 땐 조용했는데, 같이 있으니까 더 좋네."],["내 비밀 낚시 자리에 네 자리도 마련했어.","큰 물고기를 놓쳐도 괜찮아. 오늘 네가 왔잖아!","내일은 도시락 나눠 먹자. 내가 옥수수 챙길게."]],"favSay":"우와! 도시락에 꼭 넣고 싶었어. 같이 먹자!","okSay":"고마워! 연못에서 쉬면서 먹을게.","hiSay":"나루가 젖은 앞발을 흔들었어요."});
+RESIDENTS.push({"id":"dali","name":"다람","sp":"다람쥐","art":"squirrel","fav":["blueberry","lavender"],"gift3":"workbench","say":[["떨어진 나뭇가지는 작은 가구가 될 수 있어!","조금 삐뚤어도 내가 만든 게 제일 마음에 들어.","숲 냄새가 나는 방을 꾸미고 싶어."],["네 방에 놓으면 좋을 만한 책꽂이를 그려 봤어.","블루베리 색으로 나무를 칠하면 어떤 느낌일까?","작업하다가 네가 오면 잠깐 쉬게 돼. 좋은 일이야!"],["네가 쓸 작업대라서 모서리를 더 매끈하게 다듬었어.","우리 같이 만든 물건으로 마을을 채워 보자.","좋아하는 자리를 찾았어. 네 옆에서 작업하는 거야."]],"favSay":"이 향이랑 색, 내가 정말 좋아하는 거야! 고마워!","okSay":"작업 끝나고 아껴 먹을게. 고마워!","hiSay":"다람이 나무 가루 묻은 손을 털었어요."});
+
 /* ============ 3. 상태 · 저장 ============ */
 function $(id){ return document.getElementById(id); }
 function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
@@ -1030,7 +1105,7 @@ var KEY={
   cx:function(kind,id){ return 'dv.cx.'+kind+'.'+id; },
   aff:function(id){ return 'dv.aff.'+id; },
   stat:'dv.stat',
-  picks:'dv.picks'
+  picks:'dv.picks', year:'dv.year', orders:'dv.orders', milestones:'dv.milestones'
 };
 
 function num(v,d){ var n=parseInt(v,10); return isNaN(n)?d:n; }
@@ -1039,7 +1114,7 @@ function needXp(lv){ return lv*80; }
 try{ localStorage.removeItem('dv.t'); }catch(e){}
 
 var state={
-  gold:120, xp:0, lv:1, day:1, season:3,
+  gold:120, xp:0, lv:1, day:1, season:3, year:0, orders:null, milestones:{},
   plots:[null,null,null,null],
   inv:{}, room:{}, bag:{},
   cx:{crop:{},fish:{},furn:{}},
@@ -1052,8 +1127,16 @@ var RESID={}; RESIDENTS.forEach(function(r){ RESID[r.id]=r; });
 /* 기본 지급품 (저장된 값이 없을 때만 메모리 기본값) */
 var WELCOME={bed:1,flowerpot:1};
 
+function readObject(key,fallback){
+  try{ var value=JSON.parse(S.get(key)); return value&&typeof value==='object'&&!Array.isArray(value)?value:fallback; }
+  catch(e){ return fallback; }
+}
 function loadAll(){
   var i,id,raw;
+  state.inv={}; state.room={}; state.bag={}; state.cx={crop:{},fish:{},furn:{}}; state.aff={};
+  state.year=Math.max(0,num(S.get(KEY.year),0));
+  state.orders=readObject(KEY.orders,null);
+  state.milestones=readObject(KEY.milestones,{});
   state.gold=num(S.get(KEY.gold),120);
   state.xp=num(S.get(KEY.xp),0);
   state.lv=num(S.get(KEY.lv),1);
@@ -1101,7 +1184,7 @@ function loadAll(){
   for(i=0;i<RESIDENTS.length;i++){
     id=RESIDENTS[i].id;
     raw=S.get(KEY.aff(id));
-    var a={h:0,talk:-1,gift:-1,g3:false,g5:false};
+    var a={h:0,talk:-1,gift:-1,g3:false,g5:false,last:''};
     if(raw){ try{ var p=JSON.parse(raw); for(var k in a){ if(p[k]!==undefined) a[k]=p[k]; } }catch(e){} }
     state.aff[id]=a;
   }
@@ -1113,8 +1196,8 @@ function loadAll(){
   if(!state.picks||!state.picks.length) state.picks=[];
 }
 
-function absDay(){ return state.season*28+state.day; }
-function dayKey(){ return state.season+'-'+state.day; }
+function absDay(){ return state.year*112+state.season*28+state.day; }
+function dayKey(){ return (state.year?state.year+'-':'')+state.season+'-'+state.day; }
 function saveStat(){ state.stat.day=dayKey(); S.set(KEY.stat,JSON.stringify(state.stat)); }
 function saveAff(id){ S.set(KEY.aff(id),JSON.stringify(state.aff[id])); }
 
@@ -1186,6 +1269,24 @@ function buildScene(){
     s+=r(p[0],p[1]+p[3]-1,p[2],1,'#bfa87e');
   }
 
+  /* 길의 자갈과 가장자리 풀 */
+  for(i=0;i<path.length;i++){
+    var stone=path[i];
+    s+=r(stone[0]+2,stone[1],1,1,'#f2e2c0');
+    if(i%2===0) s+=r(stone[0]-2,stone[1]+1,1,2,t.g3);
+  }
+  /* 숲속 상점: 차양, 유리창, 진열 화분 */
+  s+=r(12,47,39,3,'rgba(40,30,15,.18)');
+  s+=r(16,30,32,17,'#d9bf92'); s+=r(17,31,30,1,'#f2e2c0');
+  s+=r(16,42,32,1,'#b98551');
+  s+=r(20,34,12,9,'#6b4423'); s+=r(21,35,10,7,'#bfe6f2');
+  s+=r(22,36,2,4,'#fbf6ea'); s+=r(26,35,1,7,'#8a5a30');
+  s+=r(36,34,8,13,'#6b4423'); s+=r(37,35,6,11,'#8a5a30'); s+=r(41,40,1,1,'#f7cf3a');
+  for(i=0;i<8;i++) s+=r(14+i*4,25,4,7,i%2?'#f2e2c0':'#719e65');
+  s+=r(14,24,36,2,'#5e3b1c'); s+=r(14,31,36,2,'#527c49');
+  s+=r(20,44,11,3,'#8a5a30'); s+=r(22,42,2,2,'#6aa84f'); s+=r(27,41,2,3,'#9bd06a');
+  if(win) s+=r(14,24,36,1,'#eef6ff');
+
   /* 연못 */
   s+=blob(112,72,80,52,12,'#d9c79c');
   s+=blob(116,76,72,44,12,'#2f74a8');
@@ -1246,7 +1347,12 @@ function buildScene(){
   s+=r(78,57,10,1,'#5e3b1c');
   s+=r(85,56,2,2,'#f2b705');
   s+=r(76,63,14,3,'#c4ab7f');
-  /* 지부 */
+  /* 문짝 결 · 창가 커튼 · 벽돌 줄눈 */
+  s+=r(80,53,1,9,'#8a5a30'); s+=r(83,52,1,11,'#7d512e');
+  s+=r(65,47,2,3,'#f3a6b8'); s+=r(71,47,2,3,'#d97e93');
+  s+=r(95,47,2,3,'#f3a6b8'); s+=r(101,47,2,3,'#d97e93');
+  s+=r(99,23,1,4,'#d18063'); s+=r(97,29,1,4,'#d18063');
+  /* 기와 */
   for(i=0;i<10;i++){
     var yy=24+i*2, xx=78-2*i, ww=12+4*i;
     s+=r(xx,yy,ww,2,(i%2===0)?'#c25240':'#b04a36');
@@ -1254,6 +1360,10 @@ function buildScene(){
   }
   s+=r(58,42,52,3,'#8f3f2e');
   s+=r(76,24,16,1,'#d97354');
+  for(i=1;i<9;i++){
+    var roofY=24+i*2, roofX=78-2*i;
+    for(x=roofX+3+(i%2)*2;x<roofX+8+4*i;x+=7) s+=r(x,roofY,1,1,'#e68a68');
+  }
   if(win){
     s+=r(58,42,52,2,'#eef6ff');
     s+=r(58,44,6,2,'#eef6ff'); s+=r(104,44,6,2,'#eef6ff');
@@ -1271,6 +1381,9 @@ function buildScene(){
     o+=r(tx+6,ty+2,6,6,'#4f8f3d');
     o+=r(tx+3,ty+8,3,3,'#4f8f3d');
     o+=r(tx+11,ty+9,3,3,'#4f8f3d');
+    o+=r(tx+8,ty+20,1,6,'#a9784a'); o+=r(tx+6,ty+27,1,2,'#3b2a1a');
+    o+=r(tx+5,ty+9,2,1,'#78aa58'); o+=r(tx+11,ty+13,2,1,'#78aa58');
+    o+=r(tx+3,ty+18,10,1,'#2b5124');
     if(state.season===2){ o+=r(tx+3,ty+9,3,3,'#c9a115'); o+=r(tx+11,ty+12,3,2,'#b98200'); }
     if(win){ o+=r(tx+3,ty+9,12,2,'#eef6ff'); o+=r(tx+6,ty+5,6,2,'#eef6ff'); }
     return o;
@@ -1349,6 +1462,9 @@ function plotSVG(p){
 }
 
 function cropFruit(id,x,y){
+  if(['tomato','corn','blueberry','lavender'].indexOf(id)>=0){
+    return '<g transform="translate('+(x-3)+','+(y-5)+')">'+pix(ART[id]).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')+'</g>';
+  }
   var o='';
   if(id==='turnip'){
     o+=r(x+1,y+1,7,1,'#3b2a1a'); o+=r(x,y+2,9,4,'#3b2a1a');
@@ -1399,7 +1515,9 @@ function renderPlots(){
 var ROAM={
   momo:{x0:58,x1:92,y0:63,y1:76},
   yuja:{x0:93,x1:113,y0:63,y1:76},
-  bami:{x0:118,x1:182,y0:40,y1:58}
+  bami:{x0:118,x1:145,y0:40,y1:54},
+  naru:{x0:120,x1:154,y0:55,y1:63},
+  dali:{x0:12,x1:38,y0:47,y1:57}
 };
 var VPOS={};
 function villagerAt(id){
@@ -1546,7 +1664,7 @@ function seedSheet(i){
 
 function plant(i,id){
   var c=CROPS[id];
-  if(!c) return;
+  if(!c||i<0||i>=4||state.plots[i]) return;
   if(state.lv<c.lv){ toast('Lv.'+c.lv+' 부터 심을 수 있어요'); return; }
   if(state.gold<c.seed){ toast('골드가 부족해요'); return; }
   if(c.seed>0) addGold(-c.seed);
@@ -1628,6 +1746,7 @@ function nextDay(){
     if(state.day>28){
       state.day=1;
       state.season=(state.season+1)%4;
+      if(state.season===0){ state.year++; S.set(KEY.year,state.year); }
       S.set(KEY.season,state.season);
     }
     S.set(KEY.day,state.day);
@@ -1639,7 +1758,8 @@ function nextDay(){
     renderHUD();
     renderScene();
     buildSnow();
-    if(curTab==='home') renderPanel();
+    ensureOrders();
+    renderPanel();
     var se=SEASONS[state.season];
     toast('🌅 '+se.k+' · '+state.day+'일차'+(grew?' — 작물 '+grew+'칸이 자랐어요':''));
     setHint(grew?'🌿 자란 작물을 확인해 보세요!':'새로운 하루! 빈 밭에 씨앗을 심어 볼까요?');
@@ -1892,9 +2012,90 @@ function tapVillager(id){
   if(vp) floatText(fxPct(vp.x+8),fyPct(vp.y-2),'♥','#ff8a80');
 }
 
+
+/* ============ 8b. 마을 의뢰 · 성장 보상 ============ */
+function ensureOrders(){
+  if(state.orders&&state.orders.day===absDay()&&Array.isArray(state.orders.list)&&state.orders.list.length===3&&state.orders.list.every(function(q){
+    return q&&CROPS[q.crop]&&RESID[q.resident]&&Number.isInteger(q.qty)&&q.qty>=1&&q.qty<=3&&typeof q.done==='boolean';
+  })) return;
+  var available=CROP_ORDER.filter(function(id){ return CROPS[id].lv<=state.lv; });
+  var offset=absDay()%available.length, list=[];
+  for(var i=0;i<3;i++) list.push({crop:available[(offset+i)%available.length],resident:RESIDENTS[(absDay()+i)%RESIDENTS.length].id,qty:i===2?2:1,done:false});
+  state.orders={day:absDay(),list:list};
+  S.set(KEY.orders,JSON.stringify(state.orders));
+}
+function orderGold(q){ return Math.round(CROPS[q.crop].sell*q.qty*.4)+15; }
+function deliverOrder(index,expectedDay){
+  if(busy) return;
+  loadAll(); ensureOrders();
+  if(expectedDay!==undefined&&expectedDay!==absDay()){ toast('날짜가 바뀌었어요. 새 의뢰를 확인해 주세요.'); renderPanel(); return; }
+  var q=state.orders.list[index];
+  if(!q||q.done){ toast('이미 완료한 의뢰예요.'); renderPanel(); return; }
+  if((state.bag[q.crop]||0)<q.qty){ toast('수확물이 부족해요. '+CROPS[q.crop].name+' '+q.qty+'개를 모아 주세요.'); renderPanel(); return; }
+  q.done=true;
+  state.bag[q.crop]-=q.qty;
+  S.set(KEY.bag(q.crop),state.bag[q.crop]);
+  S.set(KEY.orders,JSON.stringify(state.orders));
+  addGold(orderGold(q)); addXp(15);
+  toast(RESID[q.resident].name+'에게 전달했어요! +'+orderGold(q)+' G · +15 EXP');
+  renderPanel();
+}
+var MILESTONES=[
+  {id:'firstcrop',name:'첫 번째 수확',kind:'crop',target:1,gold:30,xp:10,tab:'home'},
+  {id:'firstfish',name:'연못의 첫 만남',kind:'fish',target:1,gold:30,xp:10,tab:'home'},
+  {id:'gardener',name:'다채로운 텃밭',kind:'crop',target:5,gold:100,xp:30,tab:'home'},
+  {id:'angler',name:'연못 관찰가',kind:'fish',target:5,gold:100,xp:30,tab:'home'},
+  {id:'room',name:'나만의 작은 방',kind:'room',target:4,gold:60,xp:20,tab:'room'},
+  {id:'friend',name:'마음이 닿은 이웃',kind:'friend',target:1,gold:80,xp:20,tab:'res'},
+  {id:'collector',name:'가구 수집가',kind:'furn',target:12,gold:150,xp:40,tab:'gacha'},
+  {id:'village',name:'모두의 친구',kind:'friend',target:5,gold:200,xp:50,tab:'res'}
+];
+function milestoneValue(m){
+  if(m.kind==='room') return Object.keys(state.room).filter(function(k){ return !!FURN[state.room[k]]; }).length;
+  if(m.kind==='friend') return RESIDENTS.filter(function(res){ return state.aff[res.id].h>=3; }).length;
+  var order=m.kind==='crop'?CROP_ORDER:(m.kind==='fish'?FISH_ORDER:FURN_ORDER);
+  return order.filter(function(id){ return !!state.cx[m.kind][id]; }).length;
+}
+function claimMilestone(id){
+  if(busy) return;
+  loadAll();
+  var m=MILESTONES.filter(function(item){ return item.id===id; })[0];
+  if(!m||state.milestones[id]||milestoneValue(m)<m.target){ renderPanel(); return; }
+  state.milestones[id]=true; S.set(KEY.milestones,JSON.stringify(state.milestones));
+  addGold(m.gold); addXp(m.xp); toast(m.name+' 달성! +'+m.gold+' G · +'+m.xp+' EXP'); renderPanel();
+}
+function boardHTML(){
+  ensureOrders();
+  var done=state.orders.list.filter(function(q){ return q.done; }).length;
+  var h='<div class="sect"><div class="sect-h"><b>마을 의뢰</b><span>오늘 '+done+' / 3</span></div>';
+  h+='<p class="tiny">수확물 가방에서 전달해요. 수확 때 받은 골드에 더해 추가 보상을 받아요. 게임에서 다음 날로 넘기면 새 의뢰가 와요.</p>';
+  state.orders.list.forEach(function(q,i){
+    var count=state.bag[q.crop]||0, res=RESID[q.resident];
+    h+='<div class="card card-tight quest-card'+(q.done?' done':'')+'"><div class="quest-art">'+pix(ART[q.crop])+'</div>';
+    h+='<div class="quest-info"><b>'+res.name+'의 부탁</b><small>'+CROPS[q.crop].name+' '+q.qty+'개 · 보유 '+count+'개</small><small>+'+orderGold(q)+' G · +15 EXP</small></div>';
+    h+='<button class="btn btn-sm btn-gold" data-act="deliver" data-day="'+state.orders.day+'" data-i="'+i+'"'+(q.done||count<q.qty?' disabled':'')+'>'+(q.done?'완료':'전달')+'</button></div>';
+  });
+  h+='</div><div class="sect"><div class="sect-h"><b>마을 성장 수첩</b><span>한 번씩 받는 보상</span></div>';
+  MILESTONES.forEach(function(m){
+    var value=milestoneValue(m), claimed=!!state.milestones[m.id], ready=value>=m.target;
+    h+='<div class="card card-tight quest-card'+(claimed?' done':'')+'"><div class="quest-info"><b>'+m.name+'</b><small>'+Math.min(value,m.target)+' / '+m.target+' · +'+m.gold+' G · +'+m.xp+' EXP</small><div class="bar gold"><i style="width:'+Math.min(100,value/m.target*100)+'%"></i></div></div>';
+    h+=claimed?'<span class="tiny">받음</span>':(ready?'<button class="btn btn-sm btn-gold" data-act="milestone" data-id="'+m.id+'">보상 받기</button>':'<button class="btn btn-sm" data-act="visit" data-id="'+m.tab+'">하러 가기</button>');
+    h+='</div>';
+  });
+  return h+'</div>';
+}
+function visit(tab){
+  if(busy) return;
+  closeModal(); setTab(tab);
+  if(window.matchMedia('(max-width:759px)').matches) $('pane-'+tab).scrollIntoView({block:'start',behavior:'auto'});
+}
+
 /* ============ 9. 패널 그리기 ============ */
 function homeHTML(){
-  var h='';
+  ensureOrders();
+  var pending=state.orders.list.filter(function(q){ return !q.done&&(state.bag[q.crop]||0)>=q.qty; }).length;
+  var rewards=MILESTONES.filter(function(m){ return !state.milestones[m.id]&&milestoneValue(m)>=m.target; }).length;
+  var h='<div class="sect"><div class="card card-tight"><div class="row" style="justify-content:space-between;gap:6px"><div><b>마을 게시판</b><div class="tiny">전달 가능 '+pending+'건 · 받을 성장 보상 '+rewards+'건</div></div><button class="btn btn-sm" data-act="visit" data-id="board">의뢰 보기</button></div></div></div>';
   var todayG=(state.stat&&state.stat.day===dayKey())?state.stat.g:0;
   var cxs=0,cxf=0,cxu=0,i;
   for(i=0;i<CROP_ORDER.length;i++) if(state.cx.crop[CROP_ORDER[i]]) cxs++;
@@ -1934,7 +2135,7 @@ function homeHTML(){
   h+='· 밭을 눌러 씨앗 심기 → 💧물 주기 / 🌙다음 날 → 다 자라면 눌러서 수확<br>';
   h+='· 연못을 눌러 🎣낚시 · “지금이다!” 뜰 타이밍에 다시 누르기<br>';
   h+='· 가챠 50G로 가구 뽑고 🛏️내 방 4×3칸에 배치<br>';
-  h+='· 주민에게 하루 1번 말 걸고 선물하면 ♥가 올라요';
+  h+='· 주민에게 하루 1번 말 걸고 선물하면 ♥가 올라요<br>· 게시판에서 수확물을 전달하고 성장 수첩의 보상을 받아요';
   h+='</div></div></div>';
   return h;
 }
@@ -2006,14 +2207,14 @@ function gachaHTML(){
   h+='<div class="sect"><div class="card">';
   h+='<div class="gacha-hero"><div class="big">'+pix(ART.present)+'</div>';
   h+='<div style="flex:1 1 auto;min-width:0"><b style="font-size:15px">신비한 가구 가챠</b>';
-  h+='<div class="tiny">한 번에 <b>50 G</b> · 가구 14종</div>';
+  h+='<div class="tiny">한 번에 <b>'+GACHA_COST+' G</b> · 가구 '+FURN_ORDER.length+'종</div>';
   h+='<div class="tiny">중복은 골드로 돌려받아요</div></div></div>';
   h+='<div class="odds">';
   h+='<div class="o"><i style="background:#c9b48f"></i>노멀 62% <span class="tiny">(중복 +20G)</span></div>';
   h+='<div class="o"><i style="background:#5aa8d8"></i>레어 30% <span class="tiny">(중복 +45G)</span></div>';
   h+='<div class="o"><i style="background:#f2b705"></i>전설 8% <span class="tiny">(중복 +100G)</span></div>';
   h+='</div>';
-  h+='<button class="btn btn-gold btn-wide" data-act="gacha" style="margin-top:9px"'+((state.gold<GACHA_COST)?' disabled':'')+'>🎁 가챠 돌리기 · 50 G</button>';
+  h+='<button class="btn btn-gold btn-wide" data-act="gacha" style="margin-top:9px"'+((state.gold<GACHA_COST)?' disabled':'')+'>🎁 가챠 돌리기 · '+GACHA_COST+' G</button>';
   h+='</div></div>';
 
   if(state.picks.length){
@@ -2091,6 +2292,7 @@ function renderPanel(){
   else if(curTab==='gacha') $('pane-gacha').innerHTML=gachaHTML();
   else if(curTab==='res') $('pane-res').innerHTML=resHTML();
   else if(curTab==='codex') $('pane-codex').innerHTML=codexHTML();
+  else if(curTab==='board') $('pane-board').innerHTML=boardHTML();
 }
 
 /* ============ 10. 이벤트 ============ */
@@ -2114,7 +2316,11 @@ document.addEventListener('click',function(ev){
   var i=parseInt(el.getAttribute('data-i'),10);
   var crop=el.getAttribute('data-crop');
   if(el.disabled) return;
-  if(act==='plot') onPlot(i);
+  if(busy&&act!=='close') return;
+  if(act==='deliver') deliverOrder(i,Number(el.getAttribute('data-day')));
+  else if(act==='milestone') claimMilestone(id);
+  else if(act==='visit') visit(id);
+  else if(act==='plot') onPlot(i);
   else if(act==='waterall') waterAll();
   else if(act==='fish'){ if(fishing.st==='bite') pullFish(); else startFish(); }
   else if(act==='nextday') nextDay();
@@ -2145,7 +2351,7 @@ renderHUD();
 renderScene();
 buildSnow();
 renderPanel();
-setHint('빈 밭을 눌러 씨앗을 심어 보세요!');
+setHint('빈 밭에서 농사 · 오두막은 내 방 · 상점과 게시판도 눌러 보세요!');
 setInterval(moveVillagers,3400);
 setInterval(function(){
   if(Math.random()<0.55){
