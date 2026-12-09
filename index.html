@@ -3131,7 +3131,7 @@ document.addEventListener('click',function(ev){
 });
 
 var tabsBox=$('tabs');
-tabsBox.addEventListener('click',function(ev){
+if(tabsBox) tabsBox.addEventListener('click',function(ev){
   var t=ev.target;
   while(t&&t!==tabsBox){
     if(t.getAttribute&&t.getAttribute('data-tab')){ setTab(t.getAttribute('data-tab')); return; }
